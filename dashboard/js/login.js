@@ -32,7 +32,10 @@
                 cancelButton: 'إلغاء',
                 loginFailed: 'البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.',
                 loginUnexpected: 'حدث خطأ غير متوقع أثناء تسجيل الدخول. يرجى المحاولة مرة أخرى.',
-                authUnavailableLogin: 'فشل الاتصال بخدمة المصادقة. يرجى إعادة تحميل الصفحة.'
+                authUnavailableLogin: 'فشل الاتصال بخدمة المصادقة. يرجى إعادة تحميل الصفحة.',
+                accessDenied: 'ليس لديك صلاحية الدخول',
+                profileCheckFailed: 'تعذر التحقق من صلاحياتك. يرجى تسجيل الدخول مجدداً.',
+                sessionExpired: 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجدداً.'
             },
             fr: {
                 invalidEmail: 'Veuillez saisir une adresse e-mail valide.',
@@ -45,7 +48,10 @@
                 cancelButton: 'Annuler',
                 loginFailed: 'L\'adresse e-mail ou le mot de passe est incorrect. Veuillez réessayer.',
                 loginUnexpected: 'Une erreur inattendue s\'est produite pendant la connexion. Veuillez réessayer.',
-                authUnavailableLogin: 'Impossible de se connecter au service d\'authentification. Veuillez recharger la page.'
+                authUnavailableLogin: 'Impossible de se connecter au service d\'authentification. Veuillez recharger la page.',
+                accessDenied: 'Accès refusé',
+                profileCheckFailed: 'Impossible de vérifier vos autorisations. Veuillez vous reconnecter.',
+                sessionExpired: 'Votre session a expiré. Veuillez vous reconnecter.'
             },
             en: {
                 invalidEmail: 'Please enter a valid email address.',
@@ -58,7 +64,10 @@
                 cancelButton: 'Cancel',
                 loginFailed: 'The email or password is incorrect. Please try again.',
                 loginUnexpected: 'Something went wrong while logging in. Please try again.',
-                authUnavailableLogin: 'Unable to connect to the authentication service. Please refresh the page and try again.'
+                authUnavailableLogin: 'Unable to connect to the authentication service. Please refresh the page and try again.',
+                accessDenied: 'Access denied',
+                profileCheckFailed: 'We could not verify your access. Please sign in again.',
+                sessionExpired: 'Your session expired. Please sign in again.'
             }
         };
         return map[lang] && map[lang][key] ? map[lang][key] : map.ar[key];
@@ -88,6 +97,28 @@
             loginSuccess.style.display = 'block';
         }
         if (loginError) loginError.style.display = 'none';
+    }
+
+    const authMessageKey = {
+        'access-denied': 'accessDenied',
+        'profile-error': 'profileCheckFailed',
+        'session-expired': 'sessionExpired'
+    }[new URLSearchParams(window.location.search).get('auth')];
+    if (authMessageKey) {
+        showError(t(authMessageKey));
+    }
+
+    async function returnToLoginAfterAuthorizationFailure(reason) {
+        try {
+            const { error } = await window.supabase.auth.signOut();
+            if (error) console.warn('Could not sign out after failed profile verification:', error.message);
+        } catch (error) {
+            console.error('Sign-out failed after failed profile verification:', error);
+        }
+
+        const loginUrl = new URL('login.html', window.location.href);
+        loginUrl.searchParams.set('auth', reason);
+        window.location.replace(`${loginUrl.pathname}${loginUrl.search}`);
     }
 
     function showResetStatus(message, kind = 'info') {
@@ -242,6 +273,39 @@
 
                 if (error) {
                     showError(t('loginFailed'));
+                    return;
+                }
+
+                if (!data?.user?.id) {
+                    await returnToLoginAfterAuthorizationFailure('profile-error');
+                    return;
+                }
+
+                let profile;
+                try {
+                    const profileResult = await window.supabase
+                        .from('profiles')
+                        .select('id, role, active, is_site_admin')
+                        .eq('id', data.user.id)
+                        .single();
+
+                    if (profileResult.error) {
+                        console.warn('Could not verify the signed-in profile:', profileResult.error.message);
+                        await returnToLoginAfterAuthorizationFailure('profile-error');
+                        return;
+                    }
+                    profile = profileResult.data;
+                } catch (profileError) {
+                    console.error('Profile verification failed after login:', profileError);
+                    await returnToLoginAfterAuthorizationFailure('profile-error');
+                    return;
+                }
+
+                if (!profile
+                    || profile.role !== 'admin'
+                    || profile.active !== true
+                    || profile.is_site_admin !== true) {
+                    await returnToLoginAfterAuthorizationFailure('access-denied');
                     return;
                 }
 

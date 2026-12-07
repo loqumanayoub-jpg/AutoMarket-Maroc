@@ -2,6 +2,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   const pageShell = document.querySelector('.dashboard-shell');
   if (!pageShell) return;
 
+  const authReady = window.__dashboardAuthReady;
+  if (!authReady) {
+    window.location.replace('login.html?auth=profile-error');
+    return;
+  }
+  try {
+    if (!(await authReady)) return;
+  } catch (error) {
+    console.error('Dashboard authorization check did not complete:', error);
+    window.location.replace('login.html?auth=profile-error');
+    return;
+  }
+
   if (window.__dashboardHeaderSharedBound__) {
     return;
   }
