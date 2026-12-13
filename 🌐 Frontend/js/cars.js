@@ -55,7 +55,7 @@ async function loadPublicCars(container) {
     try {
         const { data: cars, error } = await window.supabase
             .from('cars')
-            .select('*')
+            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at')
             .eq('status', 'available')
             .order('created_at', { ascending: false });
 
@@ -94,7 +94,7 @@ function renderPublicCarsCards(container, cars) {
 
         return `
             <article class="car-card">
-                <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(car.brand)} ${escapeHtml(car.model)}" class="car-image" loading="lazy" decoding="async" />
+                <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(car.brand)} ${escapeHtml(car.model)}" class="car-image" loading="lazy" decoding="async" width="800" height="600" />
                 <div class="car-details">
                     <h3>${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h3>
                     <p class="car-info">السنة: ${escapeHtml(String(car.year || 'N/A'))} | الوقود: ${escapeHtml(car.fuel || 'N/A')}</p>

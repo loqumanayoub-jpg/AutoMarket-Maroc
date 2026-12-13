@@ -35,9 +35,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const dealerName =
     document.getElementById("dealerName");
 
-  const heroBg =
-    document.getElementById("heroBg");
-
   const phoneText =
     document.getElementById("phoneText");
 
@@ -66,13 +63,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (dealerName) {
     dealerName.textContent =
       CONFIG.dealerName;
-  }
-
-  if (heroBg) {
-    const heroUrl = safeUrl(CONFIG.heroBgPath, true);
-    heroBg.style.backgroundImage = heroUrl
-      ? `url("${heroUrl}")`
-      : "none";
   }
 
   if (phoneText) {
@@ -243,6 +233,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   const resultsCount =
     document.getElementById("resultsCount");
 
+  const loadMoreButton =
+    document.getElementById("loadMoreCars");
+
+  const carsPerPage = 12;
+  let filteredCars = [];
+  let visibleCarsCount = 0;
+
 
   /* ================= FORMATTERS ================= */
 
@@ -378,20 +375,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   /* ================= RENDER CARS ================= */
 
-  function renderCars(cars) {
+  function renderCars(cars, append = false) {
 
-    carsGrid.innerHTML = "";
+    if (!append) {
+      filteredCars = cars;
+      visibleCarsCount = 0;
+      carsGrid.innerHTML = "";
+    }
 
 
     if (resultsCount) {
 
       resultsCount.textContent =
-        `${cars.length} véhicule${cars.length > 1 ? "s" : ""}`;
+        `${filteredCars.length} véhicule${filteredCars.length > 1 ? "s" : ""}`;
 
     }
 
 
-    if (!cars.length) {
+    if (!filteredCars.length) {
 
       carsGrid.innerHTML = `
 
@@ -407,12 +408,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       `;
 
+      if (loadMoreButton) loadMoreButton.hidden = true;
       return;
 
     }
 
+    const carsToRender = filteredCars.slice(
+      visibleCarsCount,
+      visibleCarsCount + carsPerPage,
+    );
 
-    cars.forEach(car => {
+    carsToRender.forEach(car => {
 
       const card =
         document.createElement("article");
@@ -462,6 +468,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             src="${escapeHtml(safeUrl(resolvePublicImageUrl(car.main_image, 'images/placeholder.svg'), true) || 'images/placeholder.svg')}"
             alt="${escapeHtml(title)}"
             loading="lazy"
+            decoding="async"
+            width="800"
+            height="600"
             onerror="this.onerror=null;this.src='images/placeholder.svg'"
           >
 
@@ -560,6 +569,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     });
 
+    visibleCarsCount += carsToRender.length;
+    if (loadMoreButton) {
+      loadMoreButton.hidden = visibleCarsCount >= filteredCars.length;
+    }
+
   }
 
 
@@ -572,6 +586,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderCars(filtered);
 
+  }
+
+  if (loadMoreButton) {
+    loadMoreButton.addEventListener("click", () => renderCars(filteredCars, true));
   }
 
 

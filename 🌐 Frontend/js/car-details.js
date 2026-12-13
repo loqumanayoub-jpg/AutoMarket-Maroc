@@ -24,13 +24,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, { once: true });
   };
 
-  await ensureCarsData();
-
   const rawCarId = new URLSearchParams(location.search).get('id') || '';
   const carId = /^\d+$/.test(rawCarId) ? rawCarId : '';
-  const car = Array.isArray(window.CARS_DATA)
-    ? window.CARS_DATA.find((item) => String(item.id) === String(carId))
-    : undefined;
+  const car = carId ? await getCarDetailsFromSupabase(carId) : null;
 
   if (!car) {
     const notFound = makeElement('div', 'details-not-found');
@@ -105,6 +101,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   mainImage.alt = title;
   mainImage.loading = 'lazy';
   mainImage.decoding = 'async';
+  mainImage.width = 1200;
+  mainImage.height = 900;
   setSafeImage(mainImage, resolvedGallery[0]);
 
   const galleryControls = makeElement('div', 'gallery-controls');
@@ -123,6 +121,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     thumbnail.alt = `${title} photo ${index + 1}`;
     thumbnail.loading = 'lazy';
     thumbnail.decoding = 'async';
+    thumbnail.width = 160;
+    thumbnail.height = 120;
     thumbnail.dataset.index = String(index);
     setSafeImage(thumbnail, image);
     thumbnails.append(thumbnail);

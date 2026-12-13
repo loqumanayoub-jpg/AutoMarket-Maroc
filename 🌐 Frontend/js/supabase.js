@@ -23,7 +23,7 @@ async function getCarsFromSupabase() {
     try {
         const { data, error } = await window.supabase
             .from('cars')
-            .select('*')
+            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at')
             .eq('status', 'available')
             .order('created_at', { ascending: false });
 
@@ -36,6 +36,37 @@ async function getCarsFromSupabase() {
     } catch (err) {
         console.error('Unexpected error in getCarsFromSupabase:', err);
         return [];
+    }
+}
+
+async function getCarDetailsFromSupabase(id) {
+    const carId = String(id ?? '');
+    if (!/^\d+$/.test(carId)) {
+        return null;
+    }
+
+    if (!window.supabase || typeof window.supabase.from !== 'function') {
+        console.error('Supabase client is not initialized.');
+        return null;
+    }
+
+    try {
+        const { data, error } = await window.supabase
+            .from('cars')
+            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, gallery, status, description, inspection_status, guarantee_months, created_at')
+            .eq('id', carId)
+            .eq('status', 'available')
+            .maybeSingle();
+
+        if (error) {
+            console.error('Error fetching car details:', error.message);
+            return null;
+        }
+
+        return data || null;
+    } catch (err) {
+        console.error('Unexpected error in getCarDetailsFromSupabase:', err);
+        return null;
     }
 }
 

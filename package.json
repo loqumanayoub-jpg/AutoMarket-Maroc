@@ -3,6 +3,7 @@
     "@supabase/supabase-js": "^2.112.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1"
+    "@playwright/test": "^1.62.1",
+    "sharp": "^0.35.6"
   }
 }
