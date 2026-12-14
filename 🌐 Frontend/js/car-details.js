@@ -4,21 +4,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  const fallbackImage = 'images/placeholder.svg';
+  const text = (value, fallback = '') => {
+    if (value === null || value === undefined) return fallback;
+    const normalized = String(value).trim();
+    return normalized || fallback;
+  };
+  const makeElement = (tag, className, value) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value !== undefined) element.textContent = value;
+    return element;
+  };
+  const setSafeImage = (image, source) => {
+    image.src = safeUrl(source, true) || fallbackImage;
+    image.addEventListener('error', () => {
+      if (image.src.endsWith(fallbackImage)) return;
+      image.src = safeUrl(fallbackImage, true);
+    }, { once: true });
+  };
+
   await ensureCarsData();
 
-  const carId = new URLSearchParams(location.search).get('id');
+  const rawCarId = new URLSearchParams(location.search).get('id') || '';
+  const carId = /^\d+$/.test(rawCarId) ? rawCarId : '';
   const car = Array.isArray(window.CARS_DATA)
     ? window.CARS_DATA.find((item) => String(item.id) === String(carId))
     : undefined;
 
   if (!car) {
-    container.innerHTML = `
-      <div class="details-not-found">
-        <h1>Véhicule introuvable</h1>
-        <p>Cette voiture n'existe pas ou n'est plus disponible.</p>
-        <a href="index.html#cars" class="btn btn-primary">Retour aux voitures</a>
-      </div>
-    `;
+    const notFound = makeElement('div', 'details-not-found');
+    notFound.append(
+      makeElement('h1', '', 'Véhicule introuvable'),
+      makeElement('p', '', "Cette voiture n'existe pas ou n'est plus disponible."),
+    );
+    const returnLink = makeElement('a', 'btn btn-primary', 'Retour aux voitures');
+    returnLink.href = safeUrl('/#cars');
+    notFound.append(returnLink);
+    container.replaceChildren(notFound);
     return;
   }
 
@@ -32,12 +55,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (mainIdx > -1) uniqueGallery.splice(mainIdx, 1);
     uniqueGallery.unshift(car.main_image);
   }
-  const resolvedGallery = uniqueGallery.map((image) => resolvePublicImageUrl(image, 'images/placeholder.svg'));
+  const resolvedGallery = (uniqueGallery.length ? uniqueGallery : [null])
+    .map((image) => resolvePublicImageUrl(image, fallbackImage));
   const price = Number(car.price) || 0;
-  const whatsappNumber = String((window.CONFIG && window.CONFIG.whatsapp) || '').replace(/\D/g, '');
+  const pageConfig = typeof CONFIG !== 'undefined' ? CONFIG : (window.CONFIG || {});
+  const whatsappNumber = String(pageConfig.whatsapp || '').replace(/\D/g, '');
+  const brand = text(car.brand, 'Véhicule');
+  const model = text(car.model);
+  const title = `${brand}${model ? ` ${model}` : ''}`;
+  const year = text(car.year, 'Année non précisée');
+  const city = text(car.city, 'Ville non précisée');
+  const description = text(car.description, 'Aucune description disponible.');
+  const statusLabels = { available: 'Disponible', sold: 'Vendue', reserved: 'Réservée' };
+  const status = statusLabels[text(car.status)] || 'État à confirmer';
+  const inspectionLabels = { pending: 'Inspection en attente', verified: 'Inspecté', rejected: 'Inspection refusée' };
+  const inspectionValue = text(car.inspectionStatus ?? car.inspection_status);
+  const inspection = inspectionLabels[inspectionValue] || text(inspectionValue, 'Inspection non renseignée');
+  const guaranteeMonths = car.guaranteeStatus ?? car.guarantee_months;
+  const guarantee = guaranteeMonths === null || guaranteeMonths === undefined || guaranteeMonths === ''
+    ? 'Garantie non renseignée'
+    : Number(guaranteeMonths) > 0
+      ? `${guaranteeMonths} mois`
+      : Number(guaranteeMonths) === 0
+        ? 'Sans garantie'
+        : 'Garantie non renseignée';
 
   function whatsappLink(message) {
-    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    return safeUrl(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`);
+  }
+
+  function buildPhoneHref(value) {
+    const phone = String(value || '');
+    return /^\+?[\d\s().-]+$/.test(phone)
+      ? `tel:${phone.replace(/[^\d+]/g, '')}`
+      : '';
   }
 
   function formatPrice(value) {
@@ -48,59 +99,82 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `${new Intl.NumberFormat('fr-MA').format(Number(value) || 0)} km`;
   }
 
-  container.innerHTML = `
-    <article class="car-detail-layout">
-      <div class="details-gallery">
-        <img class="main-image" src="${resolvedGallery[0]}" alt="${car.brand} ${car.model}" loading="lazy" decoding="async">
-        <div class="gallery-controls">
-          <button type="button" class="gallery-btn" data-role="prev-image" aria-label="Image précédente">←</button>
-          <div class="thumbnails">
-            ${resolvedGallery.map((image, index) => `
-              <img
-                src="${image}"
-                alt="${car.brand} ${car.model} photo ${index + 1}"
-                class="thumbnail ${index === 0 ? 'active' : ''}"
-                data-index="${index}"
-                loading="lazy"
-                decoding="async"
-              >
-            `).join('')}
-          </div>
-          <button type="button" class="gallery-btn" data-role="next-image" aria-label="Image suivante">→</button>
-        </div>
-      </div>
+  const article = makeElement('article', 'car-detail-layout');
+  const gallery = makeElement('div', 'details-gallery');
+  const mainImage = makeElement('img', 'main-image');
+  mainImage.alt = title;
+  mainImage.loading = 'lazy';
+  mainImage.decoding = 'async';
+  setSafeImage(mainImage, resolvedGallery[0]);
 
-      <div class="details-info">
-        <div class="details-badges">
-          <span class="badge">${car.badgeText || 'Disponible'}</span>
-          <span class="badge">✓ ${car.inspectionStatus || 'Inspecté'}</span>
-        </div>
+  const galleryControls = makeElement('div', 'gallery-controls');
+  const previousButton = makeElement('button', 'gallery-btn', '←');
+  previousButton.type = 'button';
+  previousButton.setAttribute('data-role', 'prev-image');
+  previousButton.setAttribute('aria-label', 'Image précédente');
+  const thumbnails = makeElement('div', 'thumbnails');
+  const nextButton = makeElement('button', 'gallery-btn', '→');
+  nextButton.type = 'button';
+  nextButton.setAttribute('data-role', 'next-image');
+  nextButton.setAttribute('aria-label', 'Image suivante');
 
-        <h1>${car.brand || ''} ${car.model || ''}</h1>
-        <span class="details-year">Année ${car.year || ''} · ${car.city || ''}</span>
-        <div class="details-price">${formatPrice(price)}</div>
-        <p class="details-description">${car.description || ''}</p>
+  resolvedGallery.forEach((image, index) => {
+    const thumbnail = makeElement('img', `thumbnail${index === 0 ? ' active' : ''}`);
+    thumbnail.alt = `${title} photo ${index + 1}`;
+    thumbnail.loading = 'lazy';
+    thumbnail.decoding = 'async';
+    thumbnail.dataset.index = String(index);
+    setSafeImage(thumbnail, image);
+    thumbnails.append(thumbnail);
+  });
+  galleryControls.append(previousButton, thumbnails, nextButton);
+  gallery.append(mainImage, galleryControls);
 
-        <table class="spec-table">
-          <tr><td>🚗 Marque</td><td>${car.brand || ''}</td></tr>
-          <tr><td>📅 Année</td><td>${car.year || ''}</td></tr>
-          <tr><td>⛽ Carburant</td><td>${car.fuel || ''}</td></tr>
-          <tr><td>⚙️ Boîte</td><td>${car.transmission || ''}</td></tr>
-          <tr><td>🛣️ Kilométrage</td><td>${formatMileage(car.mileage)}</td></tr>
-          <tr><td>📍 Ville</td><td>${car.city || ''}</td></tr>
-          <tr><td>🖼️ Image principale</td><td>${car.main_image || ''}</td></tr>
-        </table>
+  const info = makeElement('div', 'details-info');
+  const badges = makeElement('div', 'details-badges');
+  badges.append(
+    makeElement('span', 'badge', status),
+    makeElement('span', 'badge', `✓ ${inspection}`),
+  );
+  info.append(badges, makeElement('h1', '', title));
+  info.append(makeElement('span', 'details-year', `${year} · ${city}`));
+  info.append(makeElement('div', 'details-price', formatPrice(price)));
+  info.append(makeElement('p', 'details-description', description));
 
-        <div class="details-actions">
-          <a id="detailsWhatsApp" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">💬 WhatsApp</a>
-          <a href="tel:${window.CONFIG && window.CONFIG.phone ? window.CONFIG.phone : ''}" class="btn btn-primary">📞 Appeler</a>
-        </div>
-      </div>
-    </article>
-  `;
+  const specifications = [
+    ['Marque', brand],
+    ['Année', year],
+    ['Carburant', text(car.fuel, 'Non précisé')],
+    ['Boîte', text(car.transmission, 'Non précisée')],
+    ['Kilométrage', car.mileage == null ? 'Non précisé' : formatMileage(car.mileage)],
+    ['Ville', city],
+    ['Garantie', guarantee],
+  ];
+  const table = makeElement('table', 'spec-table');
+  const tableBody = makeElement('tbody');
+  specifications.forEach(([label, value]) => {
+    const row = makeElement('tr');
+    row.append(makeElement('td', '', label), makeElement('td', '', value));
+    tableBody.append(row);
+  });
+  table.append(tableBody);
 
-  const mainImage = document.querySelector('.main-image');
-  const thumbnails = Array.from(document.querySelectorAll('.thumbnail'));
+  const actions = makeElement('div', 'details-actions');
+  const detailsWhatsApp = makeElement('a', 'btn btn-whatsapp', '💬 WhatsApp');
+  detailsWhatsApp.id = 'detailsWhatsApp';
+  detailsWhatsApp.target = '_blank';
+  detailsWhatsApp.rel = 'noopener';
+  const callLink = makeElement('a', 'btn btn-primary', '📞 Appeler');
+  const callHref = buildPhoneHref(pageConfig.phone);
+  if (callHref) callLink.href = callHref;
+  else callLink.removeAttribute('href');
+  actions.append(detailsWhatsApp, callLink);
+  info.append(table, actions);
+  article.append(gallery, info);
+  container.replaceChildren(article);
+
+  const galleryImage = container.querySelector('.main-image');
+  const thumbnailElements = Array.from(container.querySelectorAll('.thumbnail'));
   let currentImage = 0;
 
   function setImage(index) {
@@ -108,24 +182,34 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     currentImage = (index + resolvedGallery.length) % resolvedGallery.length;
-    if (mainImage) {
-      mainImage.src = resolvedGallery[currentImage];
+    if (galleryImage) {
+      setSafeImage(galleryImage, resolvedGallery[currentImage]);
     }
-    thumbnails.forEach((thumb, thumbIndex) => {
+    thumbnailElements.forEach((thumb, thumbIndex) => {
       thumb.classList.toggle('active', thumbIndex === currentImage);
     });
   }
 
-  document.querySelector('[data-role="prev-image"]').addEventListener('click', () => setImage(currentImage - 1));
-  document.querySelector('[data-role="next-image"]').addEventListener('click', () => setImage(currentImage + 1));
-  thumbnails.forEach((thumb) => {
+  container.querySelector('[data-role="prev-image"]').addEventListener('click', () => setImage(currentImage - 1));
+  container.querySelector('[data-role="next-image"]').addEventListener('click', () => setImage(currentImage + 1));
+  thumbnailElements.forEach((thumb) => {
     thumb.addEventListener('click', () => {
       setImage(Number(thumb.dataset.index));
     });
   });
 
-  const detailsWhatsApp = document.getElementById('detailsWhatsApp');
   if (detailsWhatsApp) {
-    detailsWhatsApp.href = whatsappLink(`Bonjour AutoMarket Maroc, je suis intéressé par la ${car.brand} ${car.model} ${car.year} affichée à ${formatPrice(price)}.`);
+    detailsWhatsApp.href = whatsappLink(`Bonjour AutoMarket Maroc, je suis intéressé par la ${title} ${year} affichée à ${formatPrice(price)}.`);
+  }
+
+  const headerWhatsApp = document.getElementById('whatsappHeader');
+  if (headerWhatsApp) {
+    headerWhatsApp.href = whatsappLink('Bonjour AutoMarket Maroc, je souhaite avoir plus d’informations.');
+  }
+  const phoneAnchor = document.getElementById('phoneLink');
+  if (phoneAnchor) {
+    const phoneHref = buildPhoneHref(pageConfig.phone);
+    if (phoneHref) phoneAnchor.href = phoneHref;
+    else phoneAnchor.removeAttribute('href');
   }
 });

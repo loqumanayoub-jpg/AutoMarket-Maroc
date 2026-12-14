@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     area.innerHTML = `
       <div class="empty-state">
         <h3>Aucune donnée de messages</h3>
-        <p>${message}</p>
+        <p>${escapeHtml(message)}</p>
       </div>
     `;
   }
@@ -104,16 +104,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       // fallback
       modal.style.display = 'block';
     }
-  }
-
-  // simple escaping
-  function escapeHtml(s) {
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 
 });

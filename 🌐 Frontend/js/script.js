@@ -55,7 +55,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
   if (logoImg) {
-    logoImg.src = CONFIG.logoPath;
+    const logoUrl = safeUrl(CONFIG.logoPath, true);
+    if (logoUrl) {
+      logoImg.src = logoUrl;
+    } else {
+      logoImg.removeAttribute("src");
+    }
   }
 
   if (dealerName) {
@@ -64,8 +69,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (heroBg) {
-    heroBg.style.backgroundImage =
-      `url("${CONFIG.heroBgPath}")`;
+    const heroUrl = safeUrl(CONFIG.heroBgPath, true);
+    heroBg.style.backgroundImage = heroUrl
+      ? `url("${heroUrl}")`
+      : "none";
   }
 
   if (phoneText) {
@@ -73,8 +80,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     phoneText.textContent =
       CONFIG.phone;
 
-    phoneText.href =
-      `tel:${CONFIG.phone}`;
+    const phone = String(CONFIG.phone || "");
+    if (/^\+?[\d\s().-]+$/.test(phone)) {
+      phoneText.href = `tel:${phone.replace(/[^\d+]/g, "")}`;
+    } else {
+      phoneText.removeAttribute("href");
+    }
   }
 
   if (emailText) {
@@ -82,8 +93,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     emailText.textContent =
       CONFIG.email;
 
-    emailText.href =
-      `mailto:${CONFIG.email}`;
+    const email = String(CONFIG.email || "");
+    if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)) {
+      emailText.href = `mailto:${email}`;
+    } else {
+      emailText.removeAttribute("href");
+    }
   }
 
   if (addressText) {
@@ -92,8 +107,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (mapEmbed) {
-    mapEmbed.src =
-      CONFIG.googleMaps;
+    const mapUrl = safeUrl(CONFIG.googleMaps);
+    if (mapUrl) {
+      mapEmbed.src = mapUrl;
+    } else {
+      mapEmbed.removeAttribute("src");
+    }
   }
 
   if (year) {
@@ -123,10 +142,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!element) return;
 
-    element.href =
-      whatsappLink(
-        "Bonjour AutoMarket Maroc, je souhaite avoir plus d'informations."
-      );
+    const link = safeUrl(
+      whatsappLink("Bonjour AutoMarket Maroc, je souhaite avoir plus d'informations.")
+    );
+    if (link) {
+      element.href = link;
+    } else {
+      element.removeAttribute("href");
+    }
 
   });
 
@@ -141,11 +164,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
   if (facebook) {
-    facebook.href = CONFIG.facebook;
+    const link = safeUrl(CONFIG.facebook);
+    if (link) facebook.href = link;
+    else facebook.removeAttribute("href");
   }
 
   if (instagram) {
-    instagram.href = CONFIG.instagram;
+    const link = safeUrl(CONFIG.instagram);
+    if (link) instagram.href = link;
+    else instagram.removeAttribute("href");
   }
 
 
@@ -392,9 +419,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       card.className = "card";
 
+      const brand = car.brand || "Véhicule";
+      const model = car.model || "";
+      const year = car.year || "—";
+      const city = car.city || "Maroc";
+      const fuel = car.fuel || "Non précisé";
+      const transmission = car.transmission || "Non précisée";
+      const mileage = car.mileage == null ? "Kilométrage non précisé" : formatMileage(car.mileage);
+      const inspectionLabels = {
+        pending: "Inspection en attente",
+        verified: "Inspecté",
+        rejected: "Inspection refusée"
+      };
+      const inspectionValue = car.inspectionStatus ?? car.inspection_status;
+      const inspection = inspectionLabels[inspectionValue] || "Inspection non renseignée";
+      const guaranteeMonths = car.guaranteeStatus ?? car.guarantee_months;
+      const guarantee = guaranteeMonths === null || guaranteeMonths === undefined || guaranteeMonths === ""
+        ? "Garantie non renseignée"
+        : Number(guaranteeMonths) > 0
+          ? `${guaranteeMonths} mois`
+          : Number(guaranteeMonths) === 0
+            ? "Sans garantie"
+            : "Garantie non renseignée";
+      const title = `${brand}${model ? ` ${model}` : ""}`;
+      const rawCarId = String(car.id ?? "");
+      const detailsUrl = /^\d+$/.test(rawCarId)
+        ? safeUrl(`car-details.html?id=${encodeURIComponent(rawCarId)}`)
+        : "";
+
 
       const badgeClass =
-        car.badge || "new";
+        ["new", "featured", "sold", "reserved"].includes(car.badge)
+          ? car.badge
+          : "new";
 
 
       card.innerHTML = `
@@ -402,19 +459,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="card-image">
 
           <img
-            src="${resolvePublicImageUrl(car.main_image, 'images/placeholder.svg')}"
-            alt="${car.brand} ${car.model}"
+            src="${escapeHtml(safeUrl(resolvePublicImageUrl(car.main_image, 'images/placeholder.svg'), true) || 'images/placeholder.svg')}"
+            alt="${escapeHtml(title)}"
             loading="lazy"
+            onerror="this.onerror=null;this.src='images/placeholder.svg'"
           >
 
           <div class="card-badges">
 
             <span class="badge ${badgeClass}">
-              ${car.badgeText || "Sélection"}
+              ${escapeHtml(car.badgeText || "Sélection")}
             </span>
 
             <span class="badge">
-              ✓ ${car.inspectionStatus}
+              ✓ ${escapeHtml(inspection)}
             </span>
 
           </div>
@@ -429,43 +487,43 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div>
 
               <h3 class="card-title">
-                ${car.brand} ${car.model}
+                ${escapeHtml(title)}
               </h3>
 
               <span class="card-year">
-                ${car.year}
+                ${escapeHtml(String(year))}
               </span>
 
             </div>
 
             <div class="price">
-              ${formatPrice(car.price)}
+              ${escapeHtml(formatPrice(car.price || 0))}
             </div>
 
           </div>
 
 
           <div class="card-location">
-            📍 ${car.city}
+            📍 ${escapeHtml(city)}
           </div>
 
 
           <div class="card-specs">
 
             <div class="spec">
-              ⛽ ${car.fuel}
+              ⛽ ${escapeHtml(fuel)}
             </div>
 
             <div class="spec">
-              ⚙️ ${car.transmission}
+              ⚙️ ${escapeHtml(transmission)}
             </div>
 
             <div class="spec">
-              🛣️ ${formatMileage(car.mileage)}
+              🛣️ ${escapeHtml(mileage)}
             </div>
 
             <div class="spec">
-              🛡️ ${car.guaranteeStatus}
+              🛡️ ${escapeHtml(guarantee)}
             </div>
 
           </div>
@@ -474,16 +532,16 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="card-actions">
 
             <a
-              href="car-details.html?id=${car.id}"
+              href="${escapeHtml(detailsUrl)}"
               class="btn btn-primary"
             >
               Voir détails
             </a>
 
             <a
-              href="${whatsappLink(
-                `Bonjour AutoMarket Maroc, je suis intéressé par la ${car.brand} ${car.model} ${car.year}.`
-              )}"
+              href="${escapeHtml(safeUrl(whatsappLink(
+                `Bonjour AutoMarket Maroc, je suis intéressé par la ${title} ${year}.`
+              )))}"
               target="_blank"
               rel="noopener"
               class="btn btn-whatsapp"
@@ -853,8 +911,9 @@ document.addEventListener("DOMContentLoaded", async () => {
               const img =
                 document.createElement("img");
 
-              img.src =
-                event.target.result;
+              const imageUrl = safeUrl(String(event.target.result || ""), true);
+              if (!imageUrl) return;
+              img.src = imageUrl;
 
               img.alt =
                 "Aperçu de la voiture";

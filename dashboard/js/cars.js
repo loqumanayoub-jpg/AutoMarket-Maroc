@@ -174,14 +174,14 @@ function renderCarsTable(container, cars) {
     const defaultPlaceholder = '../🌐 Frontend/images/placeholder.svg';
 
     const rowsHtml = cars.map(car => {
-        const imageUrl = resolvePublicImageUrl(car.main_image, defaultPlaceholder);
+        const imageUrl = safeUrl(resolvePublicImageUrl(car.main_image, defaultPlaceholder), true) || defaultPlaceholder;
 
         return `
             <tr>
                 <td><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(car.brand || '')} ${escapeHtml(car.model || '')}" style="width:70px; height:50px; object-fit:cover; border-radius:4px;" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='../🌐 Frontend/images/placeholder.svg';" /></td>
                 <td><strong>${escapeHtml(car.brand || '')} ${escapeHtml(car.model || '')}</strong></td>
-                <td>${car.year || 'N/A'}</td>
-                <td>${car.price ? Number(car.price).toLocaleString() : 0} MAD</td>
+                <td>${escapeHtml(String(car.year || 'N/A'))}</td>
+                <td>${escapeHtml(car.price ? Number(car.price).toLocaleString() : 0)} MAD</td>
                 <td><span class="badge">${escapeHtml(car.status || 'available')}</span></td>
                 <td>
                     <button class="btn btn-sm edit-btn" data-id="${escapeHtml(String(car.id))}">تعديل</button>
@@ -264,11 +264,6 @@ function renderCarsTable(container, cars) {
 
             if (modal) modal.style.display = 'block';
     }));
-}
-
-function escapeHtml(str) {
-    if (typeof str !== 'string') return str;
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 // Read filters from search form and filter selects
