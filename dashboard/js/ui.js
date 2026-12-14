@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // update active state on lang buttons
-  langButtons.forEach(b => b.classList.toggle('active', (b.textContent || '').toLowerCase().startsWith(lang)));
+  getLangButtons().forEach(b => b.classList.toggle('active', (b.textContent || '').toLowerCase().startsWith(lang)));
   };
   function setLang(lang){
     if (!SUPPORTED.includes(lang)) lang = DEFAULT;

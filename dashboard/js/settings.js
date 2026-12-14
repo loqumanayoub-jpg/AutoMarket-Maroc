@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  applyTheme(localStorage.getItem('admin:theme') || 'dark');
+  applyTheme(localStorage.getItem('admin:theme') || 'light');
   themeOptions.forEach((button) => {
     button.addEventListener('click', () => applyTheme(button.dataset.theme));
   });

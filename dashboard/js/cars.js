@@ -172,20 +172,38 @@ function showErrorState(container, message) {
 
 function renderCarsTable(container, cars) {
     const defaultPlaceholder = '../🌐 Frontend/images/placeholder.svg';
+    const statusLabels = {
+        available: 'متاحة',
+        sold: 'مباعة',
+        reserved: 'محجوزة'
+    };
 
     const rowsHtml = cars.map(car => {
-        const imageUrl = safeUrl(resolvePublicImageUrl(car.main_image, defaultPlaceholder), true) || defaultPlaceholder;
+        const imageUrl = safeUrl(
+            resolvePublicImageUrl(car.main_image, defaultPlaceholder),
+            true
+        ) || defaultPlaceholder;
+        const title = [car.brand, car.model].filter(Boolean).join(' ') || 'سيارة';
+        const status = statusLabels[car.status] || 'غير محددة';
+        const statusClass = ['available', 'sold', 'reserved'].includes(car.status) ? car.status : 'unknown';
+        const price = Number(car.price);
 
         return `
             <tr>
-                <td><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(car.brand || '')} ${escapeHtml(car.model || '')}" style="width:70px; height:50px; object-fit:cover; border-radius:4px;" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='../🌐 Frontend/images/placeholder.svg';" /></td>
-                <td><strong>${escapeHtml(car.brand || '')} ${escapeHtml(car.model || '')}</strong></td>
-                <td>${escapeHtml(String(car.year || 'N/A'))}</td>
-                <td>${escapeHtml(car.price ? Number(car.price).toLocaleString() : 0)} MAD</td>
-                <td><span class="badge">${escapeHtml(car.status || 'available')}</span></td>
+                <td><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" style="width:70px; height:50px; object-fit:cover; border-radius:4px;" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='../🌐 Frontend/images/placeholder.svg';" /></td>
+                <td><strong>${escapeHtml(title)}</strong></td>
+                <td>${escapeHtml(String(car.year || '—'))}</td>
+                <td>${escapeHtml(Number.isFinite(price) && price ? price.toLocaleString() : '—')} MAD</td>
+                <td><span class="status-chip ${statusClass}">${status}</span></td>
                 <td>
-                    <button class="btn btn-sm edit-btn" data-id="${escapeHtml(String(car.id))}">تعديل</button>
-                    <button class="btn btn-sm btn-danger delete-btn" data-id="${escapeHtml(String(car.id))}">حذف</button>
+                    <button class="btn btn-sm edit-btn" data-id="${escapeHtml(String(car.id))}" aria-label="تعديل ${escapeHtml(title)}" title="تعديل">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.7 3.2 3.2-.7L18.8 6.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.3 5.7 4 4"/></svg>
+                        <span>تعديل</span>
+                    </button>
+                    <button class="btn btn-sm btn-danger delete-btn" data-id="${escapeHtml(String(car.id))}" aria-label="حذف ${escapeHtml(title)}" title="حذف">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                        <span>حذف</span>
+                    </button>
                 </td>
             </tr>
         `;
@@ -552,8 +570,48 @@ async function openEditCarModal(carId) {
         const inspection_status = (document.getElementById('fieldInspection') || {}).value || null;
         const guarantee_months = parseInt((document.getElementById('fieldGuarantee') || {}).value) || 0;
 
+        const numericValues = [
+            ['السنة', year],
+            ['الثمن', price],
+            ['المسافة', mileage],
+            ['قوة الحصان', horsepower],
+            ['عدد الأبواب', doors],
+            ['التأمين', vignette],
+            ['شهور الضمان', guarantee_months]
+        ];
+        const invalidNumber = numericValues.find(([, value]) => value !== null && (!Number.isFinite(Number(value)) || Number(value) < 0));
+        const currentYear = new Date().getFullYear();
+        const validStatuses = ['available', 'reserved', 'sold'];
+        const validInspectionStatuses = ['pending', 'verified', 'rejected'];
+
         if (!brand || !model || !year || !price || !fuel || !transmission || !city) {
             throw new Error('يرجى ملء الحقول المطلوبة: العلامة، النموذج، السنة، الثمن، الوقود، نقل الحركة، المدينة.');
+        }
+        if (invalidNumber) {
+            throw new Error(`قيمة ${invalidNumber[0]} يجب أن تكون رقمًا غير سالب.`);
+        }
+        if (!Number.isInteger(year) || year < 1886 || year > 2100 || year > currentYear + 1) {
+            throw new Error('السنة يجب أن تكون بين 1886 والسنة القادمة.');
+        }
+        if (!validStatuses.includes(status)) {
+            throw new Error('حالة السيارة غير صالحة.');
+        }
+        if (!validInspectionStatuses.includes(inspection_status)) {
+            throw new Error('حالة الفحص غير صالحة.');
+        }
+        const textLimits = [
+            ['العلامة', brand, 100],
+            ['النموذج', model, 150],
+            ['المدينة', city, 100],
+            ['الوقود', fuel, 40],
+            ['نقل الحركة', transmission, 40]
+        ];
+        const longText = textLimits.find(([, value, limit]) => value.length > limit);
+        if (longText) {
+            throw new Error(`${longText[0]} يتجاوز الحد المسموح (${longText[2]} حرفًا).`);
+        }
+        if (description && description.length > 5000) {
+            throw new Error('الوصف يتجاوز الحد المسموح (5000 حرف).');
         }
 
         const mainInput = document.getElementById('fieldMainImage');
@@ -629,10 +687,10 @@ async function openEditCarModal(carId) {
             throw new Error('نوع الصورة غير مسموح. استعمل JPG أو PNG أو WEBP.');
         }
 
-        const maxSize = 5 * 1024 * 1024;
+        const maxSize = 15 * 1024 * 1024;
 
         if (file.size > maxSize) {
-            throw new Error('حجم الصورة خاصو ما يفوتش 5MB.');
+            throw new Error('حجم الصورة خاصو ما يفوتش 15MB.');
         }
 
         const fileExt = file.name.split('.').pop();

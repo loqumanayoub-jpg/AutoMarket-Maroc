@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  const preferredTheme = localStorage.getItem('admin:theme') || 'dark';
+  const preferredTheme = localStorage.getItem('admin:theme') || 'light';
   if (preferredTheme === 'light') {
     body.classList.add('light-mode');
     body.classList.remove('dark-mode');

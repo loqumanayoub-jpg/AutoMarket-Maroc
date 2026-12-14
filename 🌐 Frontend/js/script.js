@@ -965,6 +965,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         const formData =
           new FormData(sellForm);
 
+        const sellerName = String(formData.get("sellerName") || "").trim();
+        const sellerPhone = String(formData.get("sellerPhone") || "").trim();
+        const sellerDescription = String(formData.get("sellDescription") || "").trim();
+
+        if (!sellerName || !sellerPhone || sellerName.length > 120 || sellerPhone.length > 40 || sellerDescription.length > 2000) {
+          window.alert("يرجى التحقق من الاسم، الهاتف، والوصف قبل الإرسال.");
+          return;
+        }
+
 
         const message = `
 
@@ -1008,56 +1017,23 @@ ${formData.get("sellDescription")}
         `.trim();
 
 
-        // Save submission to Supabase messages table (non-blocking)
+        // Save submission through the server-side message endpoint.
         try {
           (async () => {
             const payload = {
               name: formData.get("sellerName"),
               phone: formData.get("sellerPhone"),
-              brand: formData.get("sellBrand"),
-              model: formData.get("sellModel"),
-              year: parseInt(formData.get("sellYear")) || null,
-              price: parseFloat(formData.get("sellPrice")) || null,
-              fuel: formData.get("sellFuel"),
-              transmission: formData.get("sellTransmission"),
-              mileage: parseInt(formData.get("sellMileage")) || null,
-              city: formData.get("sellCity"),
-              description: formData.get("sellDescription"),
-              created_at: new Date().toISOString()
+              subject: "Vehicle sale inquiry",
+              message
             };
 
-            // If images were selected, try uploading them to Supabase Storage
             try {
-              const imageInput = document.getElementById('sellImages');
-              const images = [];
-
-              if (imageInput && imageInput.files && imageInput.files.length) {
-                const files = Array.from(imageInput.files).slice(0, 8);
-                for (let i = 0; i < files.length; i++) {
-                  const file = files[i];
-                  const filename = `sell_${Date.now()}_${i}_${file.name.replace(/\s+/g, '_')}`;
-                  try {
-                    const url = await uploadImageToStorage(file, filename);
-                    images.push(url);
-                  } catch (err) {
-                    console.error('Image upload failed for', file.name, err);
-                  }
-                }
-              }
-
-              if (images.length) payload.images = images;
-            } catch (uploadErr) {
-              console.error('Error uploading images', uploadErr);
-            }
-
-            try {
-              const res = await fetch(`${SUPABASE_URL}/rest/v1/messages`, {
+              const res = await fetch(`${SUPABASE_URL}/functions/v1/submit-message`, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
                   apikey: SUPABASE_ANON_KEY,
-                  Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
-                  Prefer: 'return=representation'
+                  Authorization: 'Bearer ' + SUPABASE_ANON_KEY
                 },
                 body: JSON.stringify(payload)
               });

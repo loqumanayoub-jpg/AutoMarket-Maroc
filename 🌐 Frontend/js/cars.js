@@ -14,7 +14,9 @@ async function ensureCarsData() {
 
     try {
         const cars = await getCarsFromSupabase();
-        const safeCars = Array.isArray(cars) ? cars : [];
+        const safeCars = Array.isArray(cars)
+            ? cars.map((car) => typeof normalizeCarRecord === 'function' ? normalizeCarRecord(car) : car)
+            : [];
         window.CARS_DATA = safeCars;
         globalThis.CARS_DATA = safeCars;
         if (typeof CARS_DATA !== 'undefined') {
