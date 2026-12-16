@@ -464,6 +464,14 @@ textarea {
   transform: scale(1.02);
 }
 
+.hero-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .hero-overlay {
   position: absolute;
 
@@ -1493,6 +1501,16 @@ html[dir="rtl"] .nav-item:hover {
   gap: 24px;
 }
 
+.cars-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.cars-pagination button[hidden] {
+  display: none;
+}
+
 .card {
   position: relative;
 
@@ -2468,4 +2486,210 @@ html[dir="rtl"] .nav-item:hover {
       repeat(3, 1fr);
   }
 
+}
+
+/* ================= PREMIUM AUTOMOTIVE THEME ================= */
+
+:root {
+  --primary: #c6a15b;
+  --primary-dark: #a98243;
+  --accent: #c6a15b;
+  --dark: #0f172a;
+  --dark-2: #172033;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --bg: #0b1220;
+  --white: #f8fafc;
+  --border: rgba(148, 163, 184, 0.18);
+  --shadow: 0 16px 40px rgba(2, 6, 23, 0.24);
+  --shadow-lg: 0 28px 70px rgba(2, 6, 23, 0.38);
+}
+
+body {
+  background: #0b1220;
+  color: var(--text);
+}
+
+.container {
+  width: min(calc(100% - 40px), 1220px);
+}
+
+.site-header {
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom-color: rgba(198, 161, 91, 0.16);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.22);
+}
+
+.brand strong,
+.main-nav a {
+  color: #f8fafc;
+}
+
+.brand span,
+.main-nav a:hover {
+  color: #c6a15b;
+}
+
+.brand img {
+  background: #172033;
+  box-shadow: 0 0 0 1px rgba(198, 161, 91, 0.3);
+}
+
+.main-nav a {
+  border-radius: 8px;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+  color: #f1d18d;
+  background: rgba(198, 161, 91, 0.1);
+}
+
+.mobile-menu-btn {
+  color: #f8fafc;
+}
+
+.hero-overlay {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.78) 46%, rgba(15, 23, 42, 0.3));
+}
+
+.hero h1 span,
+.hero-trust strong {
+  color: #d9b66d;
+}
+
+.hero-badge {
+  border-color: rgba(198, 161, 91, 0.42);
+  background: rgba(198, 161, 91, 0.12);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #c6a15b, #a98243);
+  box-shadow: 0 10px 24px rgba(198, 161, 91, 0.22);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #d5b771, #b68e4b);
+  box-shadow: 0 14px 30px rgba(198, 161, 91, 0.28);
+}
+
+.search-section {
+  margin-top: -58px;
+}
+
+.search-card,
+.results-count,
+.card {
+  background: #111c2e;
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: var(--shadow);
+}
+
+.search-card {
+  color: var(--text);
+}
+
+.search-heading h2,
+.section-heading h2,
+.card-title {
+  color: #f8fafc;
+}
+
+.search-heading p,
+.section-heading p,
+.card-year,
+.card-location,
+.spec,
+.results-count {
+  color: #94a3b8;
+}
+
+.input-group label {
+  color: #cbd5e1;
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+  border-color: #c6a15b;
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.14);
+}
+
+.card-image {
+  background: #1e293b;
+}
+
+.card-content {
+  padding: 20px;
+}
+
+.card:hover {
+  box-shadow: 0 28px 56px rgba(2, 6, 23, 0.36);
+}
+
+.card-badges .badge {
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(198, 161, 91, 0.34);
+}
+
+.card-badges .badge.new,
+.card-badges .badge.excellent {
+  background: #c6a15b;
+  color: #0f172a;
+}
+
+.price {
+  color: #e0bb6e;
+}
+
+.card-specs {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.floating-whatsapp {
+  right: max(18px, calc((100vw - 1220px) / 2));
+  bottom: 22px;
+  background: #25d366;
+  box-shadow: 0 14px 34px rgba(37, 211, 102, 0.3);
+}
+
+@media (max-width: 760px) {
+  .main-nav {
+    top: 70px;
+    background: #111c2e;
+    border: 1px solid rgba(198, 161, 91, 0.2);
+  }
+
+  .main-nav a {
+    color: #e5e7eb;
+  }
+
+  .hero-content {
+    padding-block: 72px 100px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: min(calc(100% - 24px), 1220px);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.25rem, 13vw, 3.6rem);
+  }
+
+  .floating-whatsapp {
+    right: 16px;
+    bottom: 16px;
+  }
 }

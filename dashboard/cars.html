@@ -503,6 +503,288 @@
         border-radius: 14px;
     }
 }
+
+/* Final cars-page theme and responsive controls */
+.cars-management-panel {
+    background: #111c2e !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.search-form {
+    background: #152238 !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.search-form input,
+.search-form select {
+    background: #0f172a !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.data-table,
+.data-table tbody,
+.data-table tbody tr,
+.cars-table-wrapper {
+    background: #111c2e !important;
+}
+
+.data-table thead,
+.data-table thead tr,
+.data-table th {
+    background: #152238 !important;
+}
+
+.data-table th,
+.data-table td {
+    border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+.data-table .status-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 5px 10px;
+    border: 1px solid rgba(198, 161, 91, 0.24);
+    border-radius: 999px;
+    background: rgba(198, 161, 91, 0.12);
+    color: #e8c77e !important;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.data-table .status-chip.available {
+    background: rgba(134, 181, 138, 0.13);
+    border-color: rgba(134, 181, 138, 0.28);
+    color: #b8dfbc !important;
+}
+
+.data-table .status-chip.sold {
+    background: rgba(228, 134, 126, 0.13);
+    border-color: rgba(228, 134, 126, 0.28);
+    color: #f0b0aa !important;
+}
+
+.data-table .status-chip.reserved {
+    background: rgba(198, 161, 91, 0.13);
+    color: #e8c77e !important;
+}
+
+.data-table button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.data-table button svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 1100px) {
+    .search-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-actions {
+        grid-column: auto;
+        flex-direction: column;
+    }
+
+    .search-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Phase 2A shared light operations theme */
+.cars-management-panel {
+    background: var(--dashboard-surface) !important;
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+}
+
+.search-form {
+    padding: 12px;
+    background: var(--dashboard-panel) !important;
+    border-color: var(--dashboard-border) !important;
+    border-radius: 6px;
+}
+
+.search-form input,
+.search-form select {
+    background: var(--dashboard-surface) !important;
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+    border-radius: 5px;
+}
+
+.search-form input::placeholder {
+    color: var(--dashboard-subtle) !important;
+}
+
+.search-form input:focus,
+.search-form select:focus {
+    border-color: var(--dashboard-accent) !important;
+    box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.1) !important;
+    background: var(--dashboard-surface) !important;
+}
+
+.search-form select option {
+    background: var(--dashboard-surface);
+    color: var(--dashboard-text);
+}
+
+.cars-table-wrapper,
+.data-table,
+.data-table tbody,
+.data-table tbody tr {
+    background: var(--dashboard-surface) !important;
+}
+
+.cars-table-wrapper {
+    border-color: var(--dashboard-border) !important;
+    border-radius: 6px;
+}
+
+.data-table thead,
+.data-table thead tr,
+.data-table th {
+    background: var(--dashboard-panel) !important;
+}
+
+.data-table th,
+.data-table td {
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+}
+
+.data-table td strong,
+.data-table td a {
+    color: var(--dashboard-text) !important;
+}
+
+.data-table tbody tr:hover {
+    background: var(--dashboard-panel-2) !important;
+}
+
+.data-table .status-chip {
+    min-width: 68px;
+    border: 0;
+    border-radius: 4px;
+    font-size: 0.64rem;
+}
+
+.data-table .status-chip.available {
+    background: #ecfdf3;
+    color: #166534 !important;
+}
+
+.data-table .status-chip.reserved {
+    background: #f3f4f6;
+    color: #374151 !important;
+}
+
+.data-table .status-chip.sold {
+    background: #fef2f2;
+    color: var(--dashboard-accent) !important;
+}
+
+.data-table .table-action,
+.data-table button {
+    color: var(--dashboard-text) !important;
+    background: var(--dashboard-surface) !important;
+    border-color: var(--dashboard-border) !important;
+    border-radius: 4px;
+}
+
+.data-table .table-action:hover,
+.data-table button:hover {
+    background: var(--dashboard-panel-2) !important;
+    border-color: var(--dashboard-accent) !important;
+}
+
+.data-table .delete-btn,
+.data-table button.danger {
+    background: #fef2f2 !important;
+    color: var(--dashboard-danger) !important;
+    border-color: #fecaca !important;
+}
+
+.modal .modal-content {
+    border-radius: 8px;
+    background: var(--dashboard-surface) !important;
+    color: var(--dashboard-text) !important;
+    border-color: var(--dashboard-border);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal .modal-content h3,
+.modal .form-row label {
+    color: var(--dashboard-text) !important;
+}
+
+.modal .modal-content p {
+    color: var(--dashboard-muted) !important;
+}
+
+.modal .form-row input,
+.modal .form-row textarea,
+.modal .form-row select {
+    background: var(--dashboard-surface) !important;
+    color: var(--dashboard-text) !important;
+    border-color: var(--dashboard-border);
+    border-radius: 5px;
+}
+
+.modal .form-row input:focus,
+.modal .form-row textarea:focus,
+.modal .form-row select:focus {
+    border-color: var(--dashboard-accent);
+    box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.1);
+}
+
+.modal .modal-footer {
+    background: var(--dashboard-surface);
+    border-color: var(--dashboard-border);
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .cars-management-panel {
+        padding: 12px !important;
+    }
+}
     </style>
 </head>
 
@@ -526,7 +808,7 @@
 
                     <div>
                         <strong>AutoMarket Maroc</strong>
-                        <span>Admin workspace</span>
+                        <span>Gestion automobile</span>
                     </div>
                 </div>
 
@@ -763,7 +1045,6 @@
 
                         <p class="muted">
                             عرض وإدارة السيارات المسجلة.
-                            احتفظت بكل عناصر النماذج والأزرار بنفس المعرفات للتوافق.
                         </p>
 
                     </div>
@@ -829,15 +1110,15 @@
                                 </option>
 
                                 <option value="available">
-                                    Available
+                                    متاحة
                                 </option>
 
                                 <option value="sold">
-                                    Sold
+                                    مباعة
                                 </option>
 
                                 <option value="reserved">
-                                    Reserved
+                                    محجوزة
                                 </option>
                             </select>
 
@@ -1259,6 +1540,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../🌐 Frontend/js/supabase.js"></script>
+    <script src="js/utils.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/dashboard-shell.js"></script>

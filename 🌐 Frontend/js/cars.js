@@ -14,7 +14,9 @@ async function ensureCarsData() {
 
     try {
         const cars = await getCarsFromSupabase();
-        const safeCars = Array.isArray(cars) ? cars : [];
+        const safeCars = Array.isArray(cars)
+            ? cars.map((car) => typeof normalizeCarRecord === 'function' ? normalizeCarRecord(car) : car)
+            : [];
         window.CARS_DATA = safeCars;
         globalThis.CARS_DATA = safeCars;
         if (typeof CARS_DATA !== 'undefined') {
@@ -55,7 +57,7 @@ async function loadPublicCars(container) {
     try {
         const { data: cars, error } = await window.supabase
             .from('cars')
-            .select('*')
+            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at')
             .eq('status', 'available')
             .order('created_at', { ascending: false });
 
@@ -82,25 +84,28 @@ function renderPublicCarsCards(container, cars) {
     const defaultPlaceholder = 'images/placeholder.svg';
 
     const cardsHtml = cars.map(car => {
-        const imageUrl = resolvePublicImageUrl(car.main_image, defaultPlaceholder);
+        const imageUrl = safeUrl(
+            resolvePublicImageUrl(car.main_image, defaultPlaceholder),
+            true
+        ) || defaultPlaceholder;
+        const rawCarId = String(car.id ?? '');
+        const detailsUrl = /^\d+$/.test(rawCarId)
+            ? safeUrl(`car-details.html?id=${encodeURIComponent(rawCarId)}`)
+            : '';
+        const price = Number(car.price);
 
         return `
             <article class="car-card">
-                <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(car.brand)} ${escapeHtml(car.model)}" class="car-image" loading="lazy" decoding="async" />
+                <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(car.brand)} ${escapeHtml(car.model)}" class="car-image" loading="lazy" decoding="async" width="800" height="600" />
                 <div class="car-details">
                     <h3>${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h3>
-                    <p class="car-info">السنة: ${car.year || 'N/A'} | الوقود: ${escapeHtml(car.fuel || 'N/A')}</p>
-                    <p class="car-price">الثمن: <strong>${car.price ? car.price.toLocaleString() : 0} MAD</strong></p>
-                    <a href="car-details.html?id=${car.id}" class="btn btn-primary">Voir détails</a>
+                    <p class="car-info">السنة: ${escapeHtml(String(car.year || 'N/A'))} | الوقود: ${escapeHtml(car.fuel || 'N/A')}</p>
+                    <p class="car-price">الثمن: <strong>${escapeHtml(Number.isFinite(price) && price ? price.toLocaleString() : '0')} MAD</strong></p>
+                    <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary">Voir détails</a>
                 </div>
             </article>
         `;
     }).join('');
 
     container.innerHTML = cardsHtml;
-}
-
-function escapeHtml(str) {
-    if (typeof str !== 'string') return str;
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }

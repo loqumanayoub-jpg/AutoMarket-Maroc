@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  const preferredTheme = localStorage.getItem('admin:theme') || 'dark';
+  const preferredTheme = localStorage.getItem('admin:theme') || 'light';
   if (preferredTheme === 'light') {
     body.classList.add('light-mode');
     body.classList.remove('dark-mode');
@@ -230,8 +230,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       notificationButton.setAttribute('aria-expanded', String(open));
     }
   };
-
-  const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 
   const setProfileMeta = async () => {
     const profileNameEl = document.getElementById('profileName');

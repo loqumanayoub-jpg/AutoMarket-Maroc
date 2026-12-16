@@ -35,9 +35,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const dealerName =
     document.getElementById("dealerName");
 
-  const heroBg =
-    document.getElementById("heroBg");
-
   const phoneText =
     document.getElementById("phoneText");
 
@@ -55,7 +52,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
   if (logoImg) {
-    logoImg.src = CONFIG.logoPath;
+    const logoUrl = safeUrl(CONFIG.logoPath, true);
+    if (logoUrl) {
+      logoImg.src = logoUrl;
+    } else {
+      logoImg.removeAttribute("src");
+    }
   }
 
   if (dealerName) {
@@ -63,18 +65,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       CONFIG.dealerName;
   }
 
-  if (heroBg) {
-    heroBg.style.backgroundImage =
-      `url("${CONFIG.heroBgPath}")`;
-  }
-
   if (phoneText) {
 
     phoneText.textContent =
       CONFIG.phone;
 
-    phoneText.href =
-      `tel:${CONFIG.phone}`;
+    const phone = String(CONFIG.phone || "");
+    if (/^\+?[\d\s().-]+$/.test(phone)) {
+      phoneText.href = `tel:${phone.replace(/[^\d+]/g, "")}`;
+    } else {
+      phoneText.removeAttribute("href");
+    }
   }
 
   if (emailText) {
@@ -82,8 +83,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     emailText.textContent =
       CONFIG.email;
 
-    emailText.href =
-      `mailto:${CONFIG.email}`;
+    const email = String(CONFIG.email || "");
+    if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)) {
+      emailText.href = `mailto:${email}`;
+    } else {
+      emailText.removeAttribute("href");
+    }
   }
 
   if (addressText) {
@@ -92,8 +97,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (mapEmbed) {
-    mapEmbed.src =
-      CONFIG.googleMaps;
+    const mapUrl = safeUrl(CONFIG.googleMaps);
+    if (mapUrl) {
+      mapEmbed.src = mapUrl;
+    } else {
+      mapEmbed.removeAttribute("src");
+    }
   }
 
   if (year) {
@@ -123,10 +132,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!element) return;
 
-    element.href =
-      whatsappLink(
-        "Bonjour AutoMarket Maroc, je souhaite avoir plus d'informations."
-      );
+    const link = safeUrl(
+      whatsappLink("Bonjour AutoMarket Maroc, je souhaite avoir plus d'informations.")
+    );
+    if (link) {
+      element.href = link;
+    } else {
+      element.removeAttribute("href");
+    }
 
   });
 
@@ -141,11 +154,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
   if (facebook) {
-    facebook.href = CONFIG.facebook;
+    const link = safeUrl(CONFIG.facebook);
+    if (link) facebook.href = link;
+    else facebook.removeAttribute("href");
   }
 
   if (instagram) {
-    instagram.href = CONFIG.instagram;
+    const link = safeUrl(CONFIG.instagram);
+    if (link) instagram.href = link;
+    else instagram.removeAttribute("href");
   }
 
 
@@ -215,6 +232,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const resultsCount =
     document.getElementById("resultsCount");
+
+  const loadMoreButton =
+    document.getElementById("loadMoreCars");
+
+  const carsPerPage = 12;
+  let filteredCars = [];
+  let visibleCarsCount = 0;
 
 
   /* ================= FORMATTERS ================= */
@@ -351,20 +375,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   /* ================= RENDER CARS ================= */
 
-  function renderCars(cars) {
+  function renderCars(cars, append = false) {
 
-    carsGrid.innerHTML = "";
+    if (!append) {
+      filteredCars = cars;
+      visibleCarsCount = 0;
+      carsGrid.innerHTML = "";
+    }
 
 
     if (resultsCount) {
 
       resultsCount.textContent =
-        `${cars.length} véhicule${cars.length > 1 ? "s" : ""}`;
+        `${filteredCars.length} véhicule${filteredCars.length > 1 ? "s" : ""}`;
 
     }
 
 
-    if (!cars.length) {
+    if (!filteredCars.length) {
 
       carsGrid.innerHTML = `
 
@@ -380,21 +408,56 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       `;
 
+      if (loadMoreButton) loadMoreButton.hidden = true;
       return;
 
     }
 
+    const carsToRender = filteredCars.slice(
+      visibleCarsCount,
+      visibleCarsCount + carsPerPage,
+    );
 
-    cars.forEach(car => {
+    carsToRender.forEach(car => {
 
       const card =
         document.createElement("article");
 
       card.className = "card";
 
+      const brand = car.brand || "Véhicule";
+      const model = car.model || "";
+      const year = car.year || "—";
+      const city = car.city || "Maroc";
+      const fuel = car.fuel || "Non précisé";
+      const transmission = car.transmission || "Non précisée";
+      const mileage = car.mileage == null ? "Kilométrage non précisé" : formatMileage(car.mileage);
+      const inspectionLabels = {
+        pending: "Inspection en attente",
+        verified: "Inspecté",
+        rejected: "Inspection refusée"
+      };
+      const inspectionValue = car.inspectionStatus ?? car.inspection_status;
+      const inspection = inspectionLabels[inspectionValue] || "Inspection non renseignée";
+      const guaranteeMonths = car.guaranteeStatus ?? car.guarantee_months;
+      const guarantee = guaranteeMonths === null || guaranteeMonths === undefined || guaranteeMonths === ""
+        ? "Garantie non renseignée"
+        : Number(guaranteeMonths) > 0
+          ? `${guaranteeMonths} mois`
+          : Number(guaranteeMonths) === 0
+            ? "Sans garantie"
+            : "Garantie non renseignée";
+      const title = `${brand}${model ? ` ${model}` : ""}`;
+      const rawCarId = String(car.id ?? "");
+      const detailsUrl = /^\d+$/.test(rawCarId)
+        ? safeUrl(`car-details.html?id=${encodeURIComponent(rawCarId)}`)
+        : "";
+
 
       const badgeClass =
-        car.badge || "new";
+        ["new", "featured", "sold", "reserved"].includes(car.badge)
+          ? car.badge
+          : "new";
 
 
       card.innerHTML = `
@@ -402,19 +465,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="card-image">
 
           <img
-            src="${resolvePublicImageUrl(car.main_image, 'images/placeholder.svg')}"
-            alt="${car.brand} ${car.model}"
+            src="${escapeHtml(safeUrl(resolvePublicImageUrl(car.main_image, 'images/placeholder.svg'), true) || 'images/placeholder.svg')}"
+            alt="${escapeHtml(title)}"
             loading="lazy"
+            decoding="async"
+            width="800"
+            height="600"
+            onerror="this.onerror=null;this.src='images/placeholder.svg'"
           >
 
           <div class="card-badges">
 
             <span class="badge ${badgeClass}">
-              ${car.badgeText || "Sélection"}
+              ${escapeHtml(car.badgeText || "Sélection")}
             </span>
 
             <span class="badge">
-              ✓ ${car.inspectionStatus}
+              ✓ ${escapeHtml(inspection)}
             </span>
 
           </div>
@@ -429,43 +496,43 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div>
 
               <h3 class="card-title">
-                ${car.brand} ${car.model}
+                ${escapeHtml(title)}
               </h3>
 
               <span class="card-year">
-                ${car.year}
+                ${escapeHtml(String(year))}
               </span>
 
             </div>
 
             <div class="price">
-              ${formatPrice(car.price)}
+              ${escapeHtml(formatPrice(car.price || 0))}
             </div>
 
           </div>
 
 
           <div class="card-location">
-            📍 ${car.city}
+            📍 ${escapeHtml(city)}
           </div>
 
 
           <div class="card-specs">
 
             <div class="spec">
-              ⛽ ${car.fuel}
+              ⛽ ${escapeHtml(fuel)}
             </div>
 
             <div class="spec">
-              ⚙️ ${car.transmission}
+              ⚙️ ${escapeHtml(transmission)}
             </div>
 
             <div class="spec">
-              🛣️ ${formatMileage(car.mileage)}
+              🛣️ ${escapeHtml(mileage)}
             </div>
 
             <div class="spec">
-              🛡️ ${car.guaranteeStatus}
+              🛡️ ${escapeHtml(guarantee)}
             </div>
 
           </div>
@@ -474,16 +541,16 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="card-actions">
 
             <a
-              href="car-details.html?id=${car.id}"
+              href="${escapeHtml(detailsUrl)}"
               class="btn btn-primary"
             >
               Voir détails
             </a>
 
             <a
-              href="${whatsappLink(
-                `Bonjour AutoMarket Maroc, je suis intéressé par la ${car.brand} ${car.model} ${car.year}.`
-              )}"
+              href="${escapeHtml(safeUrl(whatsappLink(
+                `Bonjour AutoMarket Maroc, je suis intéressé par la ${title} ${year}.`
+              )))}"
               target="_blank"
               rel="noopener"
               class="btn btn-whatsapp"
@@ -502,6 +569,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     });
 
+    visibleCarsCount += carsToRender.length;
+    if (loadMoreButton) {
+      loadMoreButton.hidden = visibleCarsCount >= filteredCars.length;
+    }
+
   }
 
 
@@ -514,6 +586,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderCars(filtered);
 
+  }
+
+  if (loadMoreButton) {
+    loadMoreButton.addEventListener("click", () => renderCars(filteredCars, true));
   }
 
 
@@ -853,8 +929,9 @@ document.addEventListener("DOMContentLoaded", async () => {
               const img =
                 document.createElement("img");
 
-              img.src =
-                event.target.result;
+              const imageUrl = safeUrl(String(event.target.result || ""), true);
+              if (!imageUrl) return;
+              img.src = imageUrl;
 
               img.alt =
                 "Aperçu de la voiture";
@@ -887,6 +964,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const formData =
           new FormData(sellForm);
+
+        const sellerName = String(formData.get("sellerName") || "").trim();
+        const sellerPhone = String(formData.get("sellerPhone") || "").trim();
+        const sellerDescription = String(formData.get("sellDescription") || "").trim();
+
+        if (!sellerName || !sellerPhone || sellerName.length > 120 || sellerPhone.length > 40 || sellerDescription.length > 2000) {
+          window.alert("يرجى التحقق من الاسم، الهاتف، والوصف قبل الإرسال.");
+          return;
+        }
 
 
         const message = `
@@ -931,56 +1017,23 @@ ${formData.get("sellDescription")}
         `.trim();
 
 
-        // Save submission to Supabase messages table (non-blocking)
+        // Save submission through the server-side message endpoint.
         try {
           (async () => {
             const payload = {
               name: formData.get("sellerName"),
               phone: formData.get("sellerPhone"),
-              brand: formData.get("sellBrand"),
-              model: formData.get("sellModel"),
-              year: parseInt(formData.get("sellYear")) || null,
-              price: parseFloat(formData.get("sellPrice")) || null,
-              fuel: formData.get("sellFuel"),
-              transmission: formData.get("sellTransmission"),
-              mileage: parseInt(formData.get("sellMileage")) || null,
-              city: formData.get("sellCity"),
-              description: formData.get("sellDescription"),
-              created_at: new Date().toISOString()
+              subject: "Vehicle sale inquiry",
+              message
             };
 
-            // If images were selected, try uploading them to Supabase Storage
             try {
-              const imageInput = document.getElementById('sellImages');
-              const images = [];
-
-              if (imageInput && imageInput.files && imageInput.files.length) {
-                const files = Array.from(imageInput.files).slice(0, 8);
-                for (let i = 0; i < files.length; i++) {
-                  const file = files[i];
-                  const filename = `sell_${Date.now()}_${i}_${file.name.replace(/\s+/g, '_')}`;
-                  try {
-                    const url = await uploadImageToStorage(file, filename);
-                    images.push(url);
-                  } catch (err) {
-                    console.error('Image upload failed for', file.name, err);
-                  }
-                }
-              }
-
-              if (images.length) payload.images = images;
-            } catch (uploadErr) {
-              console.error('Error uploading images', uploadErr);
-            }
-
-            try {
-              const res = await fetch(`${SUPABASE_URL}/rest/v1/messages`, {
+              const res = await fetch(`${SUPABASE_URL}/functions/v1/submit-message`, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
                   apikey: SUPABASE_ANON_KEY,
-                  Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
-                  Prefer: 'return=representation'
+                  Authorization: 'Bearer ' + SUPABASE_ANON_KEY
                 },
                 body: JSON.stringify(payload)
               });
