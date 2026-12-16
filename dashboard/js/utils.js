@@ -36,6 +36,23 @@
     }
   }
 
+  function getDashboardErrorMessage(error, fallback = 'تعذر إكمال الطلب. حاول مرة أخرى.') {
+    const status = Number(error?.status || error?.statusCode);
+    const message = String(error?.message || error || '').toLowerCase();
+
+    if (status === 401 || /jwt expired|invalid jwt|session.*expired/.test(message)) {
+      return 'انتهت صلاحية الجلسة. سجّل الدخول مجددًا ثم حاول مرة أخرى.';
+    }
+    if (status === 403 || /permission denied|row-level security|not authorized|unauthorized/.test(message)) {
+      return 'ليست لديك صلاحية لتنفيذ هذا الإجراء.';
+    }
+    if (/failed to fetch|network|fetch failed|connection|timed? out|load failed/.test(message)) {
+      return 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.';
+    }
+    return fallback;
+  }
+
   global.escapeHtml = escapeHtml;
   global.safeUrl = safeUrl;
+  global.getDashboardErrorMessage = getDashboardErrorMessage;
 })(window);

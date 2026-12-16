@@ -18,7 +18,7 @@ async function getPublicSettings() {
     try {
         const { data, error } = await window.supabase
             .from('settings')
-            .select('dealer_name, phone, whatsapp, email, address, city, facebook, instagram')
+            .select('dealer_name, phone, whatsapp, email, address, city, facebook, instagram, google_maps_url')
             .order('id', { ascending: true })
             .limit(1)
             .maybeSingle();
@@ -38,7 +38,8 @@ async function getPublicSettings() {
             address: data.address || '',
             city: data.city || '',
             facebook: data.facebook || '',
-            instagram: data.instagram || ''
+            instagram: data.instagram || '',
+            googleMapsUrl: data.google_maps_url || ''
         });
         return window.CONFIG;
     } catch (error) {

@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!window.supabase || typeof window.supabase.from !== 'function') {
         console.error('Supabase client is not loaded in cars.js');
-        showErrorState(tableBody, 'فشل الاتصال بقاعدة البيانات.');
+        showErrorState(tableBody, getDashboardErrorMessage(new Error('Supabase client unavailable'), 'تعذر الاتصال بقاعدة البيانات.'));
         return;
     }
 
@@ -96,13 +96,21 @@ async function populateFuelFilter() {
     const filter = document.getElementById('filterFuel');
     if (!filter || !window.supabase || typeof window.supabase.from !== 'function') return;
 
-    const { data, error } = await window.supabase.from('cars').select('fuel');
-    if (error || !Array.isArray(data)) return;
+    try {
+        const { data, error } = await window.supabase.from('cars').select('fuel');
+        if (error) {
+            showToast(getDashboardErrorMessage(error, 'تعذر تحميل خيارات الوقود.'), 'error');
+            return;
+        }
+        if (!Array.isArray(data)) return;
 
-    const fuels = [...new Set(data.map((car) => String(car.fuel || '').trim()).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b));
-    filter.replaceChildren(new Option('وقود - الكل', ''));
-    fuels.forEach((fuel) => filter.add(new Option(fuel, fuel)));
+        const fuels = [...new Set(data.map((car) => String(car.fuel || '').trim()).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b));
+        filter.replaceChildren(new Option('وقود - الكل', ''));
+        fuels.forEach((fuel) => filter.add(new Option(fuel, fuel)));
+    } catch (error) {
+        showToast(getDashboardErrorMessage(error, 'تعذر تحميل خيارات الوقود.'), 'error');
+    }
 }
 
 async function fetchAndRenderCars(container, filters = {}) {
@@ -140,7 +148,7 @@ async function fetchAndRenderCars(container, filters = {}) {
 
         if (error) {
             console.error('Supabase Query Error:', error.message);
-            showErrorState(container, 'تعذر جلب بيانات السيارات من الخادم.');
+            showErrorState(container, getDashboardErrorMessage(error, 'تعذر جلب بيانات السيارات من الخادم.'));
             return;
         }
 
@@ -153,7 +161,7 @@ async function fetchAndRenderCars(container, filters = {}) {
 
     } catch (err) {
         console.error('Unexpected Error:', err);
-        showErrorState(container, 'حدث خطأ غير متوقع أثناء تحميل البيانات.');
+        showErrorState(container, getDashboardErrorMessage(err, 'حدث خطأ أثناء تحميل بيانات السيارات.'));
     }
 }
 
@@ -262,7 +270,7 @@ function renderCarsTable(container, cars) {
 
                         if (error) {
                             console.error('Delete error:', error);
-                            showToast('فشل حذف السيارة: ' + (error.message || 'خطأ في الخادم'), 'error');
+                            showToast(getDashboardErrorMessage(error, 'تعذر حذف السيارة.'), 'error');
                         } else {
                             showToast('تم حذف السيارة بنجاح.', 'success');
                             // refresh using current filters
@@ -271,7 +279,7 @@ function renderCarsTable(container, cars) {
                         }
                     } catch (err) {
                         console.error('Delete failed:', err);
-                        showToast('حدث خطأ أثناء حذف السيارة.', 'error');
+                        showToast(getDashboardErrorMessage(err, 'تعذر حذف السيارة.'), 'error');
                     } finally {
                         confirmBtn.disabled = false;
                         if (confirmBtn) confirmBtn.textContent = 'حذف';
@@ -335,6 +343,45 @@ function showToast(message, type = 'info', timeout = 4000) {
     }
 }
 
+function setUploadProgress(completed, total) {
+        const container = document.getElementById('uploadProgressContainer');
+        const progress = document.getElementById('uploadProgress');
+        const label = document.getElementById('uploadProgressLabel');
+        if (!container || !progress || !label) return;
+
+        container.hidden = false;
+        progress.value = total ? Math.round((completed / total) * 100) : 0;
+        label.textContent = total
+            ? `${completed < total ? 'جارٍ رفع الصور' : 'تم رفع الصور'}: ${completed} من ${total}`
+            : 'لا توجد صور جديدة للرفع.';
+}
+
+function resetUploadProgress() {
+        const container = document.getElementById('uploadProgressContainer');
+        const progress = document.getElementById('uploadProgress');
+        const label = document.getElementById('uploadProgressLabel');
+        if (container) container.hidden = true;
+        if (progress) progress.value = 0;
+        if (label) label.textContent = '';
+}
+
+function makeCarUserError(message) {
+        const error = new Error(message);
+        error.userMessage = message;
+        return error;
+}
+
+function validateImageFile(file) {
+        if (!file) return '';
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            return 'نوع الصورة غير مسموح. استعمل JPG أو PNG أو WEBP.';
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            return 'حجم الصورة يجب ألا يتجاوز 10 MB.';
+        }
+        return '';
+}
+
 function setModalMode(mode, carData = null) {
     const addCarForm = document.getElementById('addCarForm');
     const addCarTitle = document.getElementById('addCarTitle');
@@ -355,6 +402,7 @@ function setModalMode(mode, carData = null) {
         addCarError.style.display = 'none';
         addCarError.textContent = '';
     }
+    resetUploadProgress();
     if (isEdit && carData) {
         fillFormFromCar(carData);
     } else {
@@ -399,7 +447,7 @@ async function openEditCarModal(carId) {
             .single();
 
         if (error || !data) {
-            showToast('تعذر تحميل بيانات السيارة.', 'error');
+            showToast(getDashboardErrorMessage(error, 'تعذر تحميل بيانات السيارة.'), 'error');
             return;
         }
 
@@ -410,7 +458,7 @@ async function openEditCarModal(carId) {
         document.body.style.overflow = 'hidden';
     } catch (err) {
         console.error('Open edit modal failed:', err);
-        showToast('تعذر فتح نموذج تعديل السيارة.', 'error');
+        showToast(getDashboardErrorMessage(err, 'تعذر فتح نموذج تعديل السيارة.'), 'error');
     }
 }
 
@@ -426,6 +474,40 @@ async function openEditCarModal(carId) {
         const addCarSubmit = document.getElementById('addCarSubmit');
 
         if (!addCarBtn || !addCarModal || !addCarForm) return;
+        const yearInput = document.getElementById('fieldYear');
+        if (yearInput) yearInput.max = String(new Date().getFullYear() + 1);
+
+        function showFormError(message) {
+            if (!addCarError) return;
+            addCarError.textContent = message;
+            addCarError.style.display = 'block';
+        }
+
+        function makeUserError(message) {
+            const error = new Error(message);
+            error.userMessage = message;
+            return error;
+        }
+
+        const imageInputs = [
+            document.getElementById('fieldMainImage'),
+            document.getElementById('fieldGallery')
+        ].filter(Boolean);
+        imageInputs.forEach((input) => {
+            input.addEventListener('change', () => {
+                if (addCarError) {
+                    addCarError.style.display = 'none';
+                    addCarError.textContent = '';
+                }
+                for (const file of Array.from(input.files || [])) {
+                    const validationMessage = validateImageFile(file);
+                    if (validationMessage) {
+                        showFormError(validationMessage);
+                        return;
+                    }
+                }
+            });
+        });
 
         function showModal() {
             addCarModal.style.display = 'flex';
@@ -469,28 +551,18 @@ async function openEditCarModal(carId) {
             const carId = Number(addCarForm.dataset.carId || 0);
 
             try {
+                const sessionResp = await window.supabase.auth.getSession();
+                if (!sessionResp?.data?.session?.user) {
+                    showToast('الرجاء تسجيل الدخول لإجراء التغييرات.', 'error');
+                    setTimeout(() => window.location.replace('login.html'), 900);
+                    return;
+                }
+
                 const payload = await buildCarPayloadFromForm();
 
                 if (isEditMode) {
                     if (!carId) {
-                        throw new Error('تعذر تحديد السيارة المراد تعديلها.');
-                    }
-
-                    // Ensure user is authenticated before attempting update (avoids RLS rejection)
-                    try {
-                        const sessionResp = await window.supabase.auth.getSession();
-                        const session = sessionResp?.data?.session;
-                        if (!session || !session.user) {
-                            showToast('الرجاء تسجيل الدخول لإجراء التغييرات.', 'error');
-                            // brief delay so user sees toast, then redirect to login
-                            setTimeout(() => window.location.replace('login.html'), 900);
-                            return;
-                        }
-                    } catch (e) {
-                        console.warn('Failed to verify session before update', e);
-                        showToast('حالة المصادقة غير معروفة. الرجاء إعادة تسجيل الدخول.', 'error');
-                        setTimeout(() => window.location.replace('login.html'), 900);
-                        return;
+                        throw makeUserError('تعذر تحديد السيارة المراد تعديلها.');
                     }
 
                     const { error } = await window.supabase
@@ -499,34 +571,18 @@ async function openEditCarModal(carId) {
                         .eq('id', carId);
                     if (error) {
                         console.error('Update error:', error);
-                        throw new Error(error.message || 'خطأ أثناء تحديث السيارة.');
+                        throw error;
                     }
                     await fetchAndRenderCars(document.getElementById('carsTableBody'));
                     showToast('تم تحديث السيارة بنجاح.', 'success');
                 } else {
-                    // Ensure user is authenticated before attempting insert (RLS requires authenticated)
-                    try {
-                        const sessionResp = await window.supabase.auth.getSession();
-                        const session = sessionResp?.data?.session;
-                        if (!session || !session.user) {
-                            showToast('الرجاء تسجيل الدخول لإضافة سيارة جديدة.', 'error');
-                            setTimeout(() => window.location.replace('login.html'), 900);
-                            return;
-                        }
-                    } catch (e) {
-                        console.warn('Failed to verify session before insert', e);
-                        showToast('حالة المصادقة غير معروفة. الرجاء إعادة تسجيل الدخول.', 'error');
-                        setTimeout(() => window.location.replace('login.html'), 900);
-                        return;
-                    }
-
                     const { error } = await window.supabase
                         .from('cars')
                         .insert([payload]);
 
                     if (error) {
                         console.error('Insert error:', error);
-                        throw new Error(error.message || 'خطأ أثناء إضافة السيارة.');
+                        throw error;
                     }
                     await fetchAndRenderCars(document.getElementById('carsTableBody'));
                     showToast('تمت إضافة السيارة بنجاح.', 'success');
@@ -537,13 +593,12 @@ async function openEditCarModal(carId) {
                 hideModal();
 
             } catch (err) {
-                console.error('Car form failed:', err);
-                if (addCarError) {
-                    addCarError.textContent = err.message || 'حدث خطأ أثناء حفظ السيارة.';
-                    addCarError.style.display = 'block';
-                }
-                showToast(err.message || 'حدث خطأ أثناء حفظ السيارة.', 'error');
+                console.error('Car form failed.');
+                const message = err.userMessage || getDashboardErrorMessage(err, 'تعذر حفظ السيارة. حاول مرة أخرى.');
+                showFormError(message);
+                showToast(message, 'error');
             } finally {
+                resetUploadProgress();
                 addCarSubmit.disabled = false;
                 addCarSubmit.textContent = isEditMode ? 'حفظ التغييرات' : 'حفظ';
             }
@@ -551,53 +606,62 @@ async function openEditCarModal(carId) {
     });
 
     async function buildCarPayloadFromForm() {
-        // Collect values
-        const brand = (document.getElementById('fieldBrand') || {}).value?.trim();
-        const model = (document.getElementById('fieldModel') || {}).value?.trim();
-        const year = parseInt((document.getElementById('fieldYear') || {}).value) || null;
-        const priceRaw = (document.getElementById('fieldPrice') || {}).value;
-        const price = priceRaw !== undefined && priceRaw !== '' ? priceRaw : null;
-        const mileage = parseInt((document.getElementById('fieldMileage') || {}).value) || null;
-        const fuel = (document.getElementById('fieldFuel') || {}).value?.trim() || null;
-        const transmission = (document.getElementById('fieldTransmission') || {}).value?.trim() || null;
-        const city = (document.getElementById('fieldCity') || {}).value?.trim() || null;
-        const horsepower = parseInt((document.getElementById('fieldHorsepower') || {}).value) || null;
-        const doors = parseInt((document.getElementById('fieldDoors') || {}).value) || null;
-        const vignetteRaw = (document.getElementById('fieldVignette') || {}).value;
-        const vignette = vignetteRaw !== undefined && vignetteRaw !== '' ? vignetteRaw : null;
-        const description = (document.getElementById('fieldDescription') || {}).value?.trim() || null;
-        const status = (document.getElementById('fieldStatus') || {}).value || null;
-        const inspection_status = (document.getElementById('fieldInspection') || {}).value || null;
-        const guarantee_months = parseInt((document.getElementById('fieldGuarantee') || {}).value) || 0;
-
-        const numericValues = [
-            ['السنة', year],
-            ['الثمن', price],
-            ['المسافة', mileage],
-            ['قوة الحصان', horsepower],
-            ['عدد الأبواب', doors],
-            ['التأمين', vignette],
-            ['شهور الضمان', guarantee_months]
-        ];
-        const invalidNumber = numericValues.find(([, value]) => value !== null && (!Number.isFinite(Number(value)) || Number(value) < 0));
+        const value = (id) => String(document.getElementById(id)?.value || '').trim();
+        const brand = value('fieldBrand');
+        const model = value('fieldModel');
+        const yearRaw = value('fieldYear');
+        const priceRaw = value('fieldPrice');
+        const mileageRaw = value('fieldMileage');
+        const fuel = value('fieldFuel');
+        const transmission = value('fieldTransmission');
+        const city = value('fieldCity');
+        const horsepowerRaw = value('fieldHorsepower');
+        const doorsRaw = value('fieldDoors');
+        const vignetteRaw = value('fieldVignette');
+        const description = value('fieldDescription');
+        const status = value('fieldStatus');
+        const inspection_status = value('fieldInspection');
+        const guaranteeRaw = value('fieldGuarantee');
+        const year = yearRaw ? Number(yearRaw) : NaN;
+        const price = priceRaw ? Number(priceRaw) : NaN;
+        const mileage = mileageRaw ? Number(mileageRaw) : null;
+        const horsepower = horsepowerRaw ? Number(horsepowerRaw) : null;
+        const doors = doorsRaw ? Number(doorsRaw) : null;
+        const vignette = vignetteRaw ? Number(vignetteRaw) : null;
+        const guarantee_months = guaranteeRaw ? Number(guaranteeRaw) : 0;
         const currentYear = new Date().getFullYear();
         const validStatuses = ['available', 'reserved', 'sold'];
         const validInspectionStatuses = ['pending', 'verified', 'rejected'];
 
-        if (!brand || !model || !year || !price || !fuel || !transmission || !city) {
-            throw new Error('يرجى ملء الحقول المطلوبة: العلامة، النموذج، السنة، الثمن، الوقود، نقل الحركة، المدينة.');
+        if (!brand || !model || !yearRaw || !priceRaw || !fuel || !transmission || !city) {
+            throw makeCarUserError('يرجى ملء الحقول المطلوبة: العلامة، النموذج، السنة، الثمن، الوقود، نقل الحركة، المدينة.');
         }
-        if (invalidNumber) {
-            throw new Error(`قيمة ${invalidNumber[0]} يجب أن تكون رقمًا غير سالب.`);
+        if (!Number.isInteger(year) || year < 1886 || year > currentYear + 1) {
+            throw makeCarUserError(`السنة يجب أن تكون بين 1886 و${currentYear + 1}.`);
         }
-        if (!Number.isInteger(year) || year < 1886 || year > 2100 || year > currentYear + 1) {
-            throw new Error('السنة يجب أن تكون بين 1886 والسنة القادمة.');
+        if (!Number.isFinite(price) || price < 0 || price > 100000000) {
+            throw makeCarUserError('الثمن يجب أن يكون بين 0 و100,000,000 درهم.');
+        }
+        if (mileage !== null && (!Number.isInteger(mileage) || mileage < 0 || mileage > 2000000)) {
+            throw makeCarUserError('المسافة يجب أن تكون عددًا صحيحًا بين 0 و2,000,000 كم.');
+        }
+        if (horsepower !== null && (!Number.isInteger(horsepower) || horsepower < 0 || horsepower > 2000)) {
+            throw makeCarUserError('قوة الحصان يجب أن تكون عددًا صحيحًا بين 0 و2,000.');
+        }
+        if (doors !== null && (!Number.isInteger(doors) || doors < 1 || doors > 10)) {
+            throw makeCarUserError('عدد الأبواب يجب أن يكون بين 1 و10.');
+        }
+        if (vignette !== null && (!Number.isFinite(vignette) || vignette < 0)) {
+            throw makeCarUserError('قيمة التأمين يجب أن تكون رقمًا غير سالب.');
+        }
+        if (!Number.isInteger(guarantee_months) || guarantee_months < 0 || guarantee_months > 120) {
+            throw makeCarUserError('مدة الضمان يجب أن تكون بين 0 و120 شهرًا.');
         }
         if (!validStatuses.includes(status)) {
-            throw new Error('حالة السيارة غير صالحة.');
+            throw makeCarUserError('حالة السيارة غير صالحة.');
         }
         if (!validInspectionStatuses.includes(inspection_status)) {
-            throw new Error('حالة الفحص غير صالحة.');
+            throw makeCarUserError('حالة الفحص غير صالحة.');
         }
         const textLimits = [
             ['العلامة', brand, 100],
@@ -608,67 +672,72 @@ async function openEditCarModal(carId) {
         ];
         const longText = textLimits.find(([, value, limit]) => value.length > limit);
         if (longText) {
-            throw new Error(`${longText[0]} يتجاوز الحد المسموح (${longText[2]} حرفًا).`);
+            throw makeCarUserError(`${longText[0]} يتجاوز الحد المسموح (${longText[2]} حرفًا).`);
         }
         if (description && description.length > 5000) {
-            throw new Error('الوصف يتجاوز الحد المسموح (5000 حرف).');
+            throw makeCarUserError('الوصف يتجاوز الحد المسموح (5000 حرف).');
         }
 
         const mainInput = document.getElementById('fieldMainImage');
         const galleryInput = document.getElementById('fieldGallery');
-
-        let main_image_url = null;
-        if (mainInput && mainInput.files && mainInput.files.length > 0) {
-            main_image_url = await uploadFileToStorage(mainInput.files[0]);
+        const mainFile = mainInput?.files?.[0] || null;
+        const galleryFiles = Array.from(galleryInput?.files || []);
+        const imageFiles = [mainFile, ...galleryFiles].filter(Boolean);
+        for (const file of imageFiles) {
+            const fileError = validateImageFile(file);
+            if (fileError) throw makeCarUserError(fileError);
         }
 
-        let galleryUrls = [];
-        if (galleryInput && galleryInput.files && galleryInput.files.length > 0) {
-            const files = Array.from(galleryInput.files);
-            for (const f of files) {
-                try {
-                    const url = await uploadFileToStorage(f);
-                    if (url) galleryUrls.push(url);
-                } catch (err) {
-                    console.error('Gallery upload error for file', f.name, err);
-                }
-            }
-        }
-
-        const mode = (document.getElementById('addCarForm') || {}).dataset?.mode || 'add';
-        const existingCarId = Number((document.getElementById('addCarForm') || {}).dataset?.carId || 0);
+        const form = document.getElementById('addCarForm');
+        const mode = form?.dataset?.mode || 'add';
+        const existingCarId = Number(form?.dataset?.carId || 0);
         let currentMainImage = null;
         let currentGallery = [];
         if (mode === 'edit' && existingCarId) {
-            const existingRes = await window.supabase
+            const { data: existingCar, error } = await window.supabase
                 .from('cars')
                 .select('main_image,gallery')
                 .eq('id', existingCarId)
                 .single();
-            if (!existingRes.error && existingRes.data) {
-                currentMainImage = existingRes.data.main_image || null;
-                currentGallery = Array.isArray(existingRes.data.gallery) ? existingRes.data.gallery : [];
-            }
+            if (error) throw error;
+            if (!existingCar) throw makeCarUserError('تعذر تحميل صور السيارة الحالية.');
+            currentMainImage = existingCar.main_image || null;
+            currentGallery = Array.isArray(existingCar.gallery) ? existingCar.gallery : [];
+        }
+
+        let main_image_url = currentMainImage;
+        const galleryUrls = [];
+        if (imageFiles.length) setUploadProgress(0, imageFiles.length);
+        let uploaded = 0;
+        if (mainFile) {
+            main_image_url = await uploadFileToStorage(mainFile);
+            uploaded += 1;
+            setUploadProgress(uploaded, imageFiles.length);
+        }
+        for (const file of galleryFiles) {
+            galleryUrls.push(await uploadFileToStorage(file));
+            uploaded += 1;
+            setUploadProgress(uploaded, imageFiles.length);
         }
 
         const payload = {
             brand,
             model,
-            year: year,
-            price: price,
-            mileage: mileage || 0,
+            year,
+            price,
+            mileage: mileage ?? 0,
             fuel,
             transmission,
             city,
-            horsepower: horsepower || null,
-            doors: doors || 5,
-            vignette: vignette !== null ? vignette : null,
+            horsepower,
+            doors: doors ?? 5,
+            vignette,
             description: description || null,
-            main_image: main_image_url || currentMainImage || null,
+            main_image: main_image_url || null,
             gallery: galleryUrls.length ? galleryUrls : currentGallery,
-            status: status || 'available',
-            inspection_status: inspection_status || 'pending',
-            guarantee_months: guarantee_months || 0
+            status,
+            inspection_status,
+            guarantee_months
         };
 
         return payload;
@@ -678,40 +747,30 @@ async function openEditCarModal(carId) {
         if (!file) return null;
 
         if (!window.supabase || !window.supabase.storage) {
-            throw new Error('Supabase storage is not available.');
+            throw makeCarUserError('خدمة رفع الصور غير متاحة حاليًا.');
         }
 
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const validationMessage = validateImageFile(file);
+        if (validationMessage) throw makeCarUserError(validationMessage);
 
-        if (!allowedTypes.includes(file.type)) {
-            throw new Error('نوع الصورة غير مسموح. استعمل JPG أو PNG أو WEBP.');
-        }
-
-        const maxSize = 15 * 1024 * 1024;
-
-        if (file.size > maxSize) {
-            throw new Error('حجم الصورة خاصو ما يفوتش 15MB.');
-        }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2,9)}.${fileExt}`;
+        const fileExt = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
         const filePath = `cars/${fileName}`;
 
-        // Upload
-        const { data, error } = await window.supabase.storage
+        const { error } = await window.supabase.storage
             .from('car-images')
             .upload(filePath, file);
 
         if (error) {
-            console.error('Storage upload error:', error);
-            throw new Error('فشل رفع الصورة.');
+            throw error;
         }
 
-        // Get public URL
         const { data: publicUrlData } = window.supabase.storage
             .from('car-images')
             .getPublicUrl(filePath);
 
-        return publicUrlData ? publicUrlData.publicUrl : null;
+        const publicUrl = publicUrlData ? safeUrl(publicUrlData.publicUrl) : '';
+        if (!publicUrl) throw makeCarUserError('تعذر إنشاء رابط آمن للصورة المرفوعة.');
+        return publicUrl;
     }
 })();

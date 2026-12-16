@@ -173,6 +173,61 @@
             </div>
           </div>
         </section>
+
+        <section class="panel-card contact-settings-card" aria-labelledby="contactSettingsTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Public website</p>
+              <h2 id="contactSettingsTitle">إعدادات التواصل للموقع</h2>
+            </div>
+          </div>
+          <form id="contactSettingsForm" novalidate>
+            <div id="contactSettingsState" class="settings-form-state" role="status" aria-live="polite">جارٍ تحميل الإعدادات...</div>
+            <div class="contact-settings-grid">
+              <label class="contact-setting-field" for="settingPhone">
+                <span>الهاتف</span>
+                <input id="settingPhone" name="phone" type="tel" autocomplete="tel" aria-describedby="settingPhoneError">
+                <small class="field-error" id="settingPhoneError"></small>
+              </label>
+              <label class="contact-setting-field" for="settingWhatsapp">
+                <span>واتساب</span>
+                <input id="settingWhatsapp" name="whatsapp" type="tel" autocomplete="tel" aria-describedby="settingWhatsappError">
+                <small class="field-error" id="settingWhatsappError"></small>
+              </label>
+              <label class="contact-setting-field" for="settingEmail">
+                <span>البريد الإلكتروني</span>
+                <input id="settingEmail" name="email" type="email" autocomplete="email" aria-describedby="settingEmailError">
+                <small class="field-error" id="settingEmailError"></small>
+              </label>
+              <label class="contact-setting-field" for="settingAddress">
+                <span>العنوان</span>
+                <input id="settingAddress" name="address" type="text" autocomplete="street-address">
+              </label>
+              <label class="contact-setting-field" for="settingCity">
+                <span>المدينة</span>
+                <input id="settingCity" name="city" type="text" autocomplete="address-level2">
+              </label>
+              <label class="contact-setting-field" for="settingFacebook">
+                <span>رابط Facebook</span>
+                <input id="settingFacebook" name="facebook" type="url" inputmode="url" aria-describedby="settingFacebookError">
+                <small class="field-error" id="settingFacebookError"></small>
+              </label>
+              <label class="contact-setting-field" for="settingInstagram">
+                <span>رابط Instagram</span>
+                <input id="settingInstagram" name="instagram" type="url" inputmode="url" aria-describedby="settingInstagramError">
+                <small class="field-error" id="settingInstagramError"></small>
+              </label>
+              <label class="contact-setting-field" for="settingMapsUrl">
+                <span>رابط Google Maps</span>
+                <input id="settingMapsUrl" name="google_maps_url" type="url" inputmode="url" aria-describedby="settingMapsUrlError">
+                <small class="field-error" id="settingMapsUrlError"></small>
+              </label>
+            </div>
+            <div class="contact-settings-actions">
+              <button id="saveContactSettings" type="submit" class="btn btn-primary" disabled>حفظ إعدادات التواصل</button>
+            </div>
+          </form>
+        </section>
       </main>
     </div>
   </div>

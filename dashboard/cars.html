@@ -1298,6 +1298,7 @@
                                     <input
                                         type="number"
                                         id="fieldYear"
+                                        min="1886"
                                         required
                                     >
                                 </div>
@@ -1310,6 +1311,8 @@
                                     <input
                                         type="number"
                                         id="fieldPrice"
+                                        min="0"
+                                        max="100000000"
                                         step="0.01"
                                         required
                                     >
@@ -1323,6 +1326,9 @@
                                     <input
                                         type="number"
                                         id="fieldMileage"
+                                        min="0"
+                                        max="2000000"
+                                        step="1"
                                     >
                                 </div>
 
@@ -1370,6 +1376,9 @@
                                     <input
                                         type="number"
                                         id="fieldHorsepower"
+                                        min="0"
+                                        max="2000"
+                                        step="1"
                                     >
                                 </div>
 
@@ -1381,6 +1390,9 @@
                                     <input
                                         type="number"
                                         id="fieldDoors"
+                                        min="1"
+                                        max="10"
+                                        step="1"
                                     >
                                 </div>
 
@@ -1392,6 +1404,7 @@
                                     <input
                                         type="number"
                                         id="fieldVignette"
+                                        min="0"
                                         step="0.01"
                                     >
                                 </div>
@@ -1458,6 +1471,9 @@
                                     <input
                                         type="number"
                                         id="fieldGuarantee"
+                                        min="0"
+                                        max="120"
+                                        step="1"
                                     >
                                 </div>
 
@@ -1469,7 +1485,7 @@
                                     <input
                                         type="file"
                                         id="fieldMainImage"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp"
                                     >
                                 </div>
 
@@ -1481,9 +1497,15 @@
                                     <input
                                         type="file"
                                         id="fieldGallery"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp"
                                         multiple
                                     >
+                                </div>
+
+                                <div class="form-row upload-progress-container" id="uploadProgressContainer" hidden>
+                                    <label for="uploadProgress">تقدم رفع الصور</label>
+                                    <progress id="uploadProgress" max="100" value="0"></progress>
+                                    <span id="uploadProgressLabel" role="status" aria-live="polite"></span>
                                 </div>
 
                                 <div

@@ -151,7 +151,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const messageStore = window.__dashboardMessageStore__ || {
     isUnread: (message) => (message?.status || 'new') !== 'read',
     async load(limit = 20) {
-      if (!window.supabase || typeof window.supabase.from !== 'function') return [];
+      if (!window.supabase || typeof window.supabase.from !== 'function') {
+        throw new Error('Supabase client unavailable');
+      }
       const { data, error } = await window.supabase
         .from('messages')
         .select('*')
@@ -172,6 +174,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
   window.__dashboardMessageStore__ = messageStore;
+
+  const renderNotificationState = (message, isError = false) => {
+    if (!notificationList) return;
+    const state = document.createElement('div');
+    state.className = `empty-state compact${isError ? ' error' : ''}`;
+    const heading = document.createElement('h3');
+    heading.textContent = isError ? 'تعذر تحميل الإشعارات' : 'لا توجد إشعارات';
+    const description = document.createElement('p');
+    description.textContent = message;
+    state.append(heading, description);
+    notificationList.replaceChildren(state);
+  };
 
   if (!document.getElementById('profileTrigger')) {
     const profileTrigger = document.createElement('button');
@@ -258,7 +272,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
       if (!window.supabase || typeof window.supabase.from !== 'function') {
-        notificationList.innerHTML = '<div class="empty-state compact"><h3>لا توجد إشعارات</h3><p>لا توجد رسائل أو أنشطة جديدة حالياً.</p></div>';
+        renderNotificationState(getDashboardErrorMessage(new Error('Supabase client unavailable')), true);
         notificationBadge.hidden = true;
         notificationBadge.textContent = '0';
         return;
@@ -272,7 +286,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       notificationBadge.hidden = unreadCount === 0;
 
       if (!list.length) {
-        notificationList.innerHTML = '<div class="empty-state compact"><h3>لا توجد إشعارات</h3><p>لا توجد رسائل أو أنشطة جديدة حالياً.</p></div>';
+        renderNotificationState('لا توجد رسائل أو أنشطة جديدة حالياً.');
         return;
       }
 
@@ -286,8 +300,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `).join('');
     } catch (error) {
-      console.warn('Unable to load shared notifications:', error);
-      notificationList.innerHTML = '<div class="empty-state compact"><h3>لا توجد إشعارات</h3><p>لا توجد رسائل أو أنشطة جديدة حالياً.</p></div>';
+      console.warn('Unable to load shared notifications.');
+      renderNotificationState(getDashboardErrorMessage(error, 'تحقق من الاتصال والصلاحيات ثم حاول مرة أخرى.'), true);
       notificationBadge.hidden = true;
       notificationBadge.textContent = '0';
     }
@@ -298,7 +312,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       await messageStore.markAllRead();
       await renderNotifications();
     } catch (error) {
-      console.warn('Unable to mark notifications as read:', error);
+      console.warn('Unable to mark notifications as read.');
+      renderNotificationState(getDashboardErrorMessage(error, 'تعذر تحديث حالة الإشعارات.'), true);
     }
   };
 

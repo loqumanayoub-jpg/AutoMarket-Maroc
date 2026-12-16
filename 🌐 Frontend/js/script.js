@@ -106,17 +106,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (addressItem) addressItem.hidden = !address;
   }
 
-  if (mapEmbed && address) {
-    const mapUrl = safeUrl(`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`);
+  if (mapEmbed) {
+    const configuredMapUrl = safeUrl(String(CONFIG.googleMapsUrl || ""));
+    const mapUrl = configuredMapUrl || (address
+      ? safeUrl(`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`)
+      : "");
     if (mapUrl) {
       mapEmbed.src = mapUrl;
       if (mapBox) mapBox.hidden = false;
     } else {
       mapEmbed.removeAttribute("src");
+      if (mapBox) mapBox.hidden = true;
     }
   }
 
-  const configuredContact = Boolean(address || phone || email || whatsappNumber);
+  const configuredContact = Boolean(address || phone || email || whatsappNumber || safeUrl(String(CONFIG.googleMapsUrl || "")));
   if (contactSection) contactSection.hidden = !configuredContact;
 
   const autoDealerJsonLd = document.getElementById("autoDealerJsonLd");

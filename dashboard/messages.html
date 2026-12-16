@@ -100,7 +100,7 @@
         </section>
 
         <section class="panel-card">
-          <div id="messagesArea">
+          <div id="messagesArea" aria-live="polite">
             <div class="loading">جارٍ تحميل الرسائل…</div>
           </div>
         </section>
@@ -109,6 +109,10 @@
   </div>
 
   <dialog id="messageModal" class="message-modal">
+    <div class="message-modal-header">
+      <h2>تفاصيل الرسالة</h2>
+      <button type="button" id="closeMessageModal" class="btn btn-light">إغلاق</button>
+    </div>
     <div class="modal-body" id="messageModalBody"></div>
   </dialog>
 

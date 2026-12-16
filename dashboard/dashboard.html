@@ -529,6 +529,20 @@
             retryHandler
           );
         }
+
+        [
+          [recentCarsContainer, 'تعذر تحميل السيارات الأخيرة'],
+          [recentActivityContainer, 'تعذر تحميل النشاطات'],
+          [analyticsContainer, 'تعذر تحميل التحليل']
+        ].forEach(([section, title]) => {
+          if (!section) return;
+          section.innerHTML = `
+            <div class="empty-state error">
+              <h3>${escapeHtml(title)}</h3>
+              <p>${escapeHtml(message)}</p>
+            </div>
+          `;
+        });
       };
 
       /* =========================================================
@@ -546,7 +560,7 @@
             !window.supabase ||
             typeof window.supabase.from !== 'function'
           ) {
-            return 0;
+            throw new Error('Supabase client unavailable');
           }
 
           let query =
@@ -564,21 +578,13 @@
           const { count, error } = await query;
 
           if (error) {
-            console.warn(
-              `Unable to count rows from ${table}:`,
-              error
-            );
-            return 0;
+            throw error;
           }
 
           return safeCount(count);
 
         } catch (error) {
-          console.warn(
-            `Unable to count rows from ${table}:`,
-            error
-          );
-          return 0;
+          throw error;
         }
       };
 
@@ -590,7 +596,7 @@
             !window.supabase ||
             typeof window.supabase.from !== 'function'
           ) {
-            return [];
+            throw new Error('Supabase client unavailable');
           }
 
           const {
@@ -605,11 +611,7 @@
             .limit(5);
 
           if (error) {
-            console.warn(
-              'Unable to load recent cars:',
-              error
-            );
-            return [];
+            throw error;
           }
 
           return Array.isArray(data)
@@ -617,11 +619,7 @@
             : [];
 
         } catch (error) {
-          console.warn(
-            'Unable to load recent cars:',
-            error
-          );
-          return [];
+          throw error;
         }
       };
 
@@ -633,7 +631,7 @@
             !window.supabase ||
             typeof window.supabase.from !== 'function'
           ) {
-            return [];
+            throw new Error('Supabase client unavailable');
           }
 
           const {
@@ -647,11 +645,7 @@
             });
 
           if (error) {
-            console.warn(
-              'Unable to load all cars:',
-              error
-            );
-            return [];
+            throw error;
           }
 
           return Array.isArray(data)
@@ -659,11 +653,7 @@
             : [];
 
         } catch (error) {
-          console.warn(
-            'Unable to load all cars:',
-            error
-          );
-          return [];
+          throw error;
         }
       };
 
@@ -672,12 +662,7 @@
       ) => {
 
         if (window.__dashboardMessageStore__) {
-          try {
-            return await window.__dashboardMessageStore__.load(limit);
-          } catch (error) {
-            console.warn('Unable to load messages:', error);
-            return [];
-          }
+          return await window.__dashboardMessageStore__.load(limit);
         }
 
         try {
@@ -686,7 +671,7 @@
             !window.supabase ||
             typeof window.supabase.from !== 'function'
           ) {
-            return [];
+            throw new Error('Supabase client unavailable');
           }
 
           const {
@@ -701,11 +686,7 @@
             .limit(limit);
 
           if (error) {
-            console.warn(
-              'Unable to load messages:',
-              error
-            );
-            return [];
+            throw error;
           }
 
           return Array.isArray(data)
@@ -713,11 +694,7 @@
             : [];
 
         } catch (error) {
-          console.warn(
-            'Unable to load messages:',
-            error
-          );
-          return [];
+          throw error;
         }
       };
 
@@ -1108,18 +1085,14 @@
 
                 } catch (error) {
 
-                  console.error(
-                    'Delete failed:',
-                    error
-                  );
+                  console.error('Delete failed.');
 
                   if (recentCarsContainer) {
                     recentCarsContainer.insertAdjacentHTML(
                       'afterbegin',
                       `
                         <div class="notice error">
-                          تعذر حذف السيارة.
-                          يرجى المحاولة مرة أخرى.
+                          ${escapeHtml(getDashboardErrorMessage(error, 'تعذر حذف السيارة.'))}
                         </div>
                       `
                     );
@@ -1579,10 +1552,17 @@
 
         } catch (error) {
 
-          console.warn(
-            'Unable to mark notifications as read:',
-            error
-          );
+          console.warn('Unable to mark notifications as read.');
+          if (notificationList) {
+            const state = document.createElement('div');
+            state.className = 'empty-state compact error';
+            const heading = document.createElement('h3');
+            heading.textContent = 'تعذر تحديث الإشعارات';
+            const description = document.createElement('p');
+            description.textContent = getDashboardErrorMessage(error, 'تعذر تحديث حالة الإشعارات.');
+            state.append(heading, description);
+            notificationList.replaceChildren(state);
+          }
         }
       };
 
@@ -2054,7 +2034,10 @@
         );
 
         renderError(
-          'حدث خطأ أثناء تحميل لوحة التحكم.',
+          getDashboardErrorMessage(
+            error,
+            'حدث خطأ أثناء تحميل لوحة التحكم. حاول مرة أخرى.'
+          ),
           render
         );
       }
