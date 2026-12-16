@@ -10,11 +10,14 @@ if (typeof CARS_DATA === 'undefined') {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  if (typeof window.initI18n === "function") await window.initI18n();
+  if (typeof getPublicSettings === "function") await getPublicSettings();
+  const t = (key) => window.t(key);
 
   /* ================= CONFIG ================= */
 
   const whatsappNumber =
-    String(CONFIG.whatsapp)
+    String(CONFIG.whatsapp || "")
       .replace(/\D/g, "");
 
 
@@ -50,6 +53,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const year =
     document.getElementById("year");
 
+  const addressItem = document.getElementById("addressItem");
+  const phoneItem = document.getElementById("phoneItem");
+  const emailItem = document.getElementById("emailItem");
+  const contactSection = document.getElementById("contact");
+  const mapBox = document.getElementById("mapBox");
 
   if (logoImg) {
     const logoUrl = safeUrl(CONFIG.logoPath, true);
@@ -61,50 +69,86 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (dealerName) {
-    dealerName.textContent =
-      CONFIG.dealerName;
+    dealerName.textContent = CONFIG.dealerName || "AutoMarket Maroc";
   }
 
+  const footerDealerName = document.querySelector(".footer-brand strong");
+  if (footerDealerName) footerDealerName.textContent = CONFIG.dealerName || "AutoMarket Maroc";
+
+  const phone = String(CONFIG.phone || "").trim();
   if (phoneText) {
-
-    phoneText.textContent =
-      CONFIG.phone;
-
-    const phone = String(CONFIG.phone || "");
+    phoneText.textContent = phone;
     if (/^\+?[\d\s().-]+$/.test(phone)) {
       phoneText.href = `tel:${phone.replace(/[^\d+]/g, "")}`;
     } else {
       phoneText.removeAttribute("href");
     }
+    if (phoneItem) phoneItem.hidden = !phone;
   }
 
+  const email = String(CONFIG.email || "").trim();
   if (emailText) {
-
-    emailText.textContent =
-      CONFIG.email;
-
-    const email = String(CONFIG.email || "");
+    emailText.textContent = email;
     if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)) {
       emailText.href = `mailto:${email}`;
     } else {
       emailText.removeAttribute("href");
     }
+    if (emailItem) emailItem.hidden = !email;
   }
 
+  const address = [CONFIG.address, CONFIG.city]
+    .map((part) => String(part || "").trim())
+    .filter(Boolean)
+    .join(", ");
   if (addressText) {
-    addressText.textContent =
-      CONFIG.address;
+    addressText.textContent = address;
+    if (addressItem) addressItem.hidden = !address;
   }
 
-  if (mapEmbed) {
-    const mapUrl = safeUrl(CONFIG.googleMaps);
+  if (mapEmbed && address) {
+    const mapUrl = safeUrl(`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`);
     if (mapUrl) {
       mapEmbed.src = mapUrl;
+      if (mapBox) mapBox.hidden = false;
     } else {
       mapEmbed.removeAttribute("src");
     }
   }
 
+  const configuredContact = Boolean(address || phone || email || whatsappNumber);
+  if (contactSection) contactSection.hidden = !configuredContact;
+
+  const autoDealerJsonLd = document.getElementById("autoDealerJsonLd");
+  if (autoDealerJsonLd) {
+    const dealerSchema = {
+      "@context": "https://schema.org",
+      "@type": "AutoDealer",
+      name: CONFIG.dealerName || "AutoMarket Maroc",
+      url: CONFIG.siteUrl,
+      logo: new URL(CONFIG.logoPath, CONFIG.siteUrl).href,
+      image: new URL(CONFIG.heroBgPath, CONFIG.siteUrl).href,
+      description: document.querySelector('meta[name="description"]')?.content || "",
+      areaServed: {
+        "@type": "Country",
+        name: "Morocco"
+      }
+    };
+    if (phone) dealerSchema.telephone = phone;
+    if (email) dealerSchema.email = email;
+    if (address) {
+      dealerSchema.address = {
+        "@type": "PostalAddress",
+        streetAddress: String(CONFIG.address || ""),
+        addressLocality: String(CONFIG.city || ""),
+        addressCountry: "MA"
+      };
+    }
+    dealerSchema.sameAs = [CONFIG.facebook, CONFIG.instagram]
+      .map((url) => safeUrl(url))
+      .filter(Boolean);
+    autoDealerJsonLd.textContent = JSON.stringify(dealerSchema);
+  }
   if (year) {
     year.textContent =
       new Date().getFullYear();
@@ -132,13 +176,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!element) return;
 
-    const link = safeUrl(
-      whatsappLink("Bonjour AutoMarket Maroc, je souhaite avoir plus d'informations.")
-    );
+    const link = whatsappNumber
+      ? safeUrl(whatsappLink(t("contact_whatsapp_message")))
+      : "";
     if (link) {
       element.href = link;
+      element.hidden = false;
     } else {
       element.removeAttribute("href");
+      element.hidden = true;
     }
 
   });
@@ -151,18 +197,36 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const instagram =
     document.getElementById("instagramLink");
+  const footerSocialGroup = document.getElementById("footerSocialGroup");
 
 
   if (facebook) {
     const link = safeUrl(CONFIG.facebook);
-    if (link) facebook.href = link;
-    else facebook.removeAttribute("href");
+    if (link) {
+      facebook.href = link;
+      facebook.hidden = false;
+    } else {
+      facebook.removeAttribute("href");
+      facebook.hidden = true;
+    }
   }
 
   if (instagram) {
     const link = safeUrl(CONFIG.instagram);
-    if (link) instagram.href = link;
-    else instagram.removeAttribute("href");
+    if (link) {
+      instagram.href = link;
+      instagram.hidden = false;
+    } else {
+      instagram.removeAttribute("href");
+      instagram.hidden = true;
+    }
+    if (footerSocialGroup) {
+      footerSocialGroup.hidden = !(
+        safeUrl(CONFIG.facebook)
+        || safeUrl(CONFIG.instagram)
+        || whatsappNumber
+      );
+    }
   }
 
 
@@ -246,7 +310,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function formatPrice(price) {
 
     return new Intl.NumberFormat(
-      "fr-MA"
+      document.documentElement.lang === "ar" ? "ar-MA" : "fr-MA"
     ).format(price) + " MAD";
 
   }
@@ -255,7 +319,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function formatMileage(km) {
 
     return new Intl.NumberFormat(
-      "fr-MA"
+      document.documentElement.lang === "ar" ? "ar-MA" : "fr-MA"
     ).format(km) + " km";
 
   }
@@ -387,7 +451,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (resultsCount) {
 
       resultsCount.textContent =
-        `${filteredCars.length} véhicule${filteredCars.length > 1 ? "s" : ""}`;
+        (filteredCars.length === 1 ? t("results_one") : t("results_many"))
+          .replace("{count}", String(filteredCars.length));
 
     }
 
@@ -398,10 +463,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         <div class="empty-state">
 
-          <h3>Aucun véhicule trouvé</h3>
+          <h3>${escapeHtml(t("cars_empty_title"))}</h3>
 
           <p>
-            Essayez de modifier vos critères de recherche.
+            ${escapeHtml(t("cars_empty_description"))}
           </p>
 
         </div>
@@ -428,25 +493,34 @@ document.addEventListener("DOMContentLoaded", async () => {
       const brand = car.brand || "Véhicule";
       const model = car.model || "";
       const year = car.year || "—";
-      const city = car.city || "Maroc";
-      const fuel = car.fuel || "Non précisé";
-      const transmission = car.transmission || "Non précisée";
-      const mileage = car.mileage == null ? "Kilométrage non précisé" : formatMileage(car.mileage);
+      const city = car.city || t("details_city_unknown");
+      const fuelLabels = {
+        Diesel: t("fuel_diesel"),
+        Essence: t("fuel_petrol"),
+        Hybride: t("fuel_hybrid")
+      };
+      const transmissionLabels = {
+        Manuelle: t("transmission_manual"),
+        Automatique: t("transmission_automatic")
+      };
+      const fuel = fuelLabels[car.fuel] || car.fuel || t("fuel_unknown");
+      const transmission = transmissionLabels[car.transmission] || car.transmission || t("transmission_unknown");
+      const mileage = car.mileage == null ? t("mileage_unknown") : formatMileage(car.mileage);
       const inspectionLabels = {
-        pending: "Inspection en attente",
-        verified: "Inspecté",
-        rejected: "Inspection refusée"
+        pending: t("inspection_pending"),
+        verified: t("inspection_verified"),
+        rejected: t("inspection_rejected")
       };
       const inspectionValue = car.inspectionStatus ?? car.inspection_status;
-      const inspection = inspectionLabels[inspectionValue] || "Inspection non renseignée";
+      const inspection = inspectionLabels[inspectionValue] || t("inspection_unknown");
       const guaranteeMonths = car.guaranteeStatus ?? car.guarantee_months;
       const guarantee = guaranteeMonths === null || guaranteeMonths === undefined || guaranteeMonths === ""
-        ? "Garantie non renseignée"
+        ? t("warranty_unknown")
         : Number(guaranteeMonths) > 0
-          ? `${guaranteeMonths} mois`
+          ? t("warranty_months").replace("{count}", String(guaranteeMonths))
           : Number(guaranteeMonths) === 0
-            ? "Sans garantie"
-            : "Garantie non renseignée";
+            ? t("warranty_none")
+            : t("warranty_unknown");
       const title = `${brand}${model ? ` ${model}` : ""}`;
       const rawCarId = String(car.id ?? "");
       const detailsUrl = /^\d+$/.test(rawCarId)
@@ -477,7 +551,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="card-badges">
 
             <span class="badge ${badgeClass}">
-              ${escapeHtml(car.badgeText || "Sélection")}
+              ${escapeHtml(car.badgeText || t("car_badge"))}
             </span>
 
             <span class="badge">
@@ -544,18 +618,20 @@ document.addEventListener("DOMContentLoaded", async () => {
               href="${escapeHtml(detailsUrl)}"
               class="btn btn-primary"
             >
-              Voir détails
+              ${escapeHtml(t("details_link"))}
             </a>
 
             <a
               href="${escapeHtml(safeUrl(whatsappLink(
-                `Bonjour AutoMarket Maroc, je suis intéressé par la ${title} ${year}.`
+                t("car_whatsapp_message")
+                  .replace("{title}", title)
+                  .replace("{year}", String(year))
               )))}"
               target="_blank"
               rel="noopener"
               class="btn btn-whatsapp"
             >
-              WhatsApp
+              ${escapeHtml(t("details_whatsapp"))}
             </a>
 
           </div>
@@ -970,51 +1046,29 @@ document.addEventListener("DOMContentLoaded", async () => {
         const sellerDescription = String(formData.get("sellDescription") || "").trim();
 
         if (!sellerName || !sellerPhone || sellerName.length > 120 || sellerPhone.length > 40 || sellerDescription.length > 2000) {
-          window.alert("يرجى التحقق من الاسم، الهاتف، والوصف قبل الإرسال.");
+          window.alert(t("sell_validation"));
           return;
         }
 
+        if (!whatsappNumber) {
+          window.alert(t("contact_unavailable"));
+          return;
+        }
 
-        const message = `
-
-Bonjour AutoMarket Maroc,
-
-Je souhaite vendre ma voiture.
-
-👤 Nom:
-${formData.get("sellerName")}
-
-📞 Téléphone:
-${formData.get("sellerPhone")}
-
-🚗 Marque:
-${formData.get("sellBrand")}
-
-🚘 Modèle:
-${formData.get("sellModel")}
-
-📅 Année:
-${formData.get("sellYear")}
-
-💰 Prix souhaité:
-${formData.get("sellPrice")} MAD
-
-⛽ Carburant:
-${formData.get("sellFuel")}
-
-⚙️ Boîte:
-${formData.get("sellTransmission")}
-
-🛣️ Kilométrage:
-${formData.get("sellMileage")} km
-
-📍 Ville:
-${formData.get("sellCity")}
-
-📝 Description:
-${formData.get("sellDescription")}
-
-        `.trim();
+        const message = [
+          t("sell_whatsapp_intro"),
+          `${t("sell_message_name")}\n${formData.get("sellerName")}`,
+          `${t("sell_message_phone")}\n${formData.get("sellerPhone")}`,
+          `${t("sell_message_brand")}\n${formData.get("sellBrand")}`,
+          `${t("sell_message_model")}\n${formData.get("sellModel")}`,
+          `${t("sell_message_year")}\n${formData.get("sellYear")}`,
+          `${t("sell_message_price")}\n${formData.get("sellPrice")} MAD`,
+          `${t("sell_message_fuel")}\n${formData.get("sellFuel")}`,
+          `${t("sell_message_transmission")}\n${formData.get("sellTransmission")}`,
+          `${t("sell_message_mileage")}\n${formData.get("sellMileage")} km`,
+          `${t("sell_message_city")}\n${formData.get("sellCity")}`,
+          `${t("sell_message_description")}\n${formData.get("sellDescription")}`
+        ].join("\n\n");
 
 
         // Save submission through the server-side message endpoint.

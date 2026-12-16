@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
+  if (typeof window.initI18n === 'function') await window.initI18n();
+  if (typeof window.getPublicSettings === 'function') await window.getPublicSettings();
+  const t = (key) => window.t(key);
   const container = document.getElementById('carDetails');
   if (!container) {
     return;
@@ -31,10 +34,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!car) {
     const notFound = makeElement('div', 'details-not-found');
     notFound.append(
-      makeElement('h1', '', 'Véhicule introuvable'),
-      makeElement('p', '', "Cette voiture n'existe pas ou n'est plus disponible."),
+      makeElement('h1', '', t('details_not_found')),
+      makeElement('p', '', t('details_not_found_description')),
     );
-    const returnLink = makeElement('a', 'btn btn-primary', 'Retour aux voitures');
+    const returnLink = makeElement('a', 'btn btn-primary', t('details_return'));
     returnLink.href = safeUrl('/#cars');
     notFound.append(returnLink);
     container.replaceChildren(notFound);
@@ -56,25 +59,83 @@ document.addEventListener('DOMContentLoaded', async () => {
   const price = Number(car.price) || 0;
   const pageConfig = typeof CONFIG !== 'undefined' ? CONFIG : (window.CONFIG || {});
   const whatsappNumber = String(pageConfig.whatsapp || '').replace(/\D/g, '');
-  const brand = text(car.brand, 'Véhicule');
+  const brand = text(car.brand, t('details_not_found'));
   const model = text(car.model);
   const title = `${brand}${model ? ` ${model}` : ''}`;
-  const year = text(car.year, 'Année non précisée');
-  const city = text(car.city, 'Ville non précisée');
-  const description = text(car.description, 'Aucune description disponible.');
-  const statusLabels = { available: 'Disponible', sold: 'Vendue', reserved: 'Réservée' };
-  const status = statusLabels[text(car.status)] || 'État à confirmer';
-  const inspectionLabels = { pending: 'Inspection en attente', verified: 'Inspecté', rejected: 'Inspection refusée' };
+  const year = text(car.year, t('details_year_unknown'));
+  const city = text(car.city, t('details_city_unknown'));
+  const description = text(car.description, t('details_description_unknown'));
+  const statusLabels = {
+    available: t('status_available'),
+    sold: t('status_sold'),
+    reserved: t('status_reserved')
+  };
+  const status = statusLabels[text(car.status)] || t('status_unknown');
+  const inspectionLabels = {
+    pending: t('inspection_pending'),
+    verified: t('inspection_verified'),
+    rejected: t('inspection_rejected')
+  };
   const inspectionValue = text(car.inspectionStatus ?? car.inspection_status);
-  const inspection = inspectionLabels[inspectionValue] || text(inspectionValue, 'Inspection non renseignée');
+  const inspection = inspectionLabels[inspectionValue] || text(inspectionValue, t('inspection_unknown'));
   const guaranteeMonths = car.guaranteeStatus ?? car.guarantee_months;
   const guarantee = guaranteeMonths === null || guaranteeMonths === undefined || guaranteeMonths === ''
-    ? 'Garantie non renseignée'
+    ? t('warranty_unknown')
     : Number(guaranteeMonths) > 0
-      ? `${guaranteeMonths} mois`
+      ? t('warranty_months').replace('{count}', String(guaranteeMonths))
       : Number(guaranteeMonths) === 0
-        ? 'Sans garantie'
-        : 'Garantie non renseignée';
+        ? t('warranty_none')
+        : t('warranty_unknown');
+
+  const fullTitle = `${title} | AutoMarket Maroc`;
+  const metaDescription = description === t('details_description_unknown')
+    ? `${title} ${year} - Voiture d'occasion au Maroc.`
+    : description.replace(/\s+/g, ' ').slice(0, 160);
+  const canonicalUrl = new URL(
+    `/car-details.html?id=${encodeURIComponent(carId)}`,
+    pageConfig.siteUrl || window.location.origin
+  ).href;
+  const imageUrl = safeUrl(resolvedGallery[0], true)
+    ? new URL(safeUrl(resolvedGallery[0], true), window.location.origin).href
+    : new URL('images/placeholder.svg', window.location.href).href;
+  const titleElement = document.querySelector('head title');
+  if (titleElement) titleElement.textContent = fullTitle;
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', metaDescription);
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', fullTitle);
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', fullTitle);
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', metaDescription);
+  document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', metaDescription);
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
+  document.querySelector('meta[property="og:image"]')?.setAttribute('content', imageUrl);
+  document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', imageUrl);
+  const vehicleJsonLd = document.getElementById('vehicleJsonLd');
+  if (vehicleJsonLd) {
+    vehicleJsonLd.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Vehicle',
+      name: title,
+      image: imageUrl,
+      brand: { '@type': 'Brand', name: brand },
+      model,
+      vehicleModelDate: String(car.year || ''),
+      mileageFromOdometer: car.mileage == null ? undefined : {
+        '@type': 'QuantitativeValue',
+        value: Number(car.mileage),
+        unitCode: 'KMT'
+      },
+      fuelType: text(car.fuel),
+      vehicleTransmission: text(car.transmission),
+      offers: {
+        '@type': 'Offer',
+        url: canonicalUrl,
+        price: price.toString(),
+        priceCurrency: 'MAD',
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/UsedCondition'
+      }
+    });
+  }
 
   function whatsappLink(message) {
     return safeUrl(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`);
@@ -88,11 +149,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function formatPrice(value) {
-    return `${new Intl.NumberFormat('fr-MA').format(Number(value) || 0)} MAD`;
+    const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : 'fr-MA';
+    return `${new Intl.NumberFormat(locale).format(Number(value) || 0)} MAD`;
   }
 
   function formatMileage(value) {
-    return `${new Intl.NumberFormat('fr-MA').format(Number(value) || 0)} km`;
+    const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : 'fr-MA';
+    return `${new Intl.NumberFormat(locale).format(Number(value) || 0)} km`;
   }
 
   const article = makeElement('article', 'car-detail-layout');
@@ -109,12 +172,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   const previousButton = makeElement('button', 'gallery-btn', '←');
   previousButton.type = 'button';
   previousButton.setAttribute('data-role', 'prev-image');
-  previousButton.setAttribute('aria-label', 'Image précédente');
+  previousButton.setAttribute('aria-label', t('image_previous'));
   const thumbnails = makeElement('div', 'thumbnails');
   const nextButton = makeElement('button', 'gallery-btn', '→');
   nextButton.type = 'button';
   nextButton.setAttribute('data-role', 'next-image');
-  nextButton.setAttribute('aria-label', 'Image suivante');
+  nextButton.setAttribute('aria-label', t('image_next'));
 
   resolvedGallery.forEach((image, index) => {
     const thumbnail = makeElement('img', `thumbnail${index === 0 ? ' active' : ''}`);
@@ -142,13 +205,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   info.append(makeElement('p', 'details-description', description));
 
   const specifications = [
-    ['Marque', brand],
-    ['Année', year],
-    ['Carburant', text(car.fuel, 'Non précisé')],
-    ['Boîte', text(car.transmission, 'Non précisée')],
-    ['Kilométrage', car.mileage == null ? 'Non précisé' : formatMileage(car.mileage)],
-    ['Ville', city],
-    ['Garantie', guarantee],
+    [t('label_brand'), brand],
+    [t('year'), year],
+    [t('label_fuel'), ({
+      Diesel: t('fuel_diesel'),
+      Essence: t('fuel_petrol'),
+      Hybride: t('fuel_hybrid')
+    })[car.fuel] || text(car.fuel, t('fuel_unknown'))],
+    [t('label_transmission'), ({
+      Manuelle: t('transmission_manual'),
+      Automatique: t('transmission_automatic')
+    })[car.transmission] || text(car.transmission, t('transmission_unknown'))],
+    [t('mileage'), car.mileage == null ? t('mileage_unknown') : formatMileage(car.mileage)],
+    [t('label_city'), city],
+    [t('warranty_label'), guarantee],
   ];
   const table = makeElement('table', 'spec-table');
   const tableBody = makeElement('tbody');
@@ -160,15 +230,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   table.append(tableBody);
 
   const actions = makeElement('div', 'details-actions');
-  const detailsWhatsApp = makeElement('a', 'btn btn-whatsapp', '💬 WhatsApp');
+  const detailsWhatsApp = makeElement('a', 'btn btn-whatsapp', t('details_whatsapp'));
   detailsWhatsApp.id = 'detailsWhatsApp';
+  detailsWhatsApp.hidden = !whatsappNumber;
   detailsWhatsApp.target = '_blank';
   detailsWhatsApp.rel = 'noopener';
-  const callLink = makeElement('a', 'btn btn-primary', '📞 Appeler');
+  const callLink = makeElement('a', 'btn btn-primary', t('call'));
   const callHref = buildPhoneHref(pageConfig.phone);
   if (callHref) callLink.href = callHref;
-  else callLink.removeAttribute('href');
+  else {
+    callLink.removeAttribute('href');
+    callLink.hidden = true;
+  }
   actions.append(detailsWhatsApp, callLink);
+  actions.hidden = !whatsappNumber && !callHref;
   info.append(table, actions);
   article.append(gallery, info);
   container.replaceChildren(article);
@@ -199,17 +274,40 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   if (detailsWhatsApp) {
-    detailsWhatsApp.href = whatsappLink(`Bonjour AutoMarket Maroc, je suis intéressé par la ${title} ${year} affichée à ${formatPrice(price)}.`);
+    if (whatsappNumber) {
+      detailsWhatsApp.href = whatsappLink(t('car_whatsapp_message')
+        .replace('{title}', title)
+        .replace('{year}', year));
+    }
   }
 
   const headerWhatsApp = document.getElementById('whatsappHeader');
   if (headerWhatsApp) {
-    headerWhatsApp.href = whatsappLink('Bonjour AutoMarket Maroc, je souhaite avoir plus d’informations.');
+    if (whatsappNumber) {
+      headerWhatsApp.href = whatsappLink(t('contact_whatsapp_message'));
+      headerWhatsApp.hidden = false;
+    } else {
+      headerWhatsApp.removeAttribute('href');
+      headerWhatsApp.hidden = true;
+    }
   }
   const phoneAnchor = document.getElementById('phoneLink');
   if (phoneAnchor) {
     const phoneHref = buildPhoneHref(pageConfig.phone);
-    if (phoneHref) phoneAnchor.href = phoneHref;
-    else phoneAnchor.removeAttribute('href');
+    if (phoneHref) {
+      phoneAnchor.href = phoneHref;
+      phoneAnchor.hidden = false;
+    } else {
+      phoneAnchor.removeAttribute('href');
+      phoneAnchor.hidden = true;
+    }
   }
+
+  const headerContact = document.querySelector('.contact-sm');
+  if (headerContact) {
+    headerContact.hidden = !whatsappNumber && !buildPhoneHref(pageConfig.phone);
+  }
+
+  const dealerName = document.getElementById('dealerName');
+  if (dealerName) dealerName.textContent = pageConfig.dealerName || 'AutoMarket Maroc';
 });

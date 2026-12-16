@@ -1,7 +1,5 @@
-﻿// Supabase Configuration
-window.SUPABASE_URL = 'https://kdnwyemjbryypyfugkia.supabase.co';
-window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtkbnd5ZW1qYnJ5eXB5ZnVna2lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMjg4NjEsImV4cCI6MjEwMjgwNDg2MX0.s98Fv7HOePzcsqH-vxqHY1BDd6IGNpgspf1mg9ICdSg';
-
+window.SUPABASE_URL = CONFIG.supabaseUrl;
+window.SUPABASE_ANON_KEY = CONFIG.supabaseAnonKey;
 // Initialize the browser SDK once and expose a usable client on window.supabase.
 const supabaseBrowserSdk = window.supabase || globalThis.supabase;
 
@@ -10,6 +8,46 @@ if (supabaseBrowserSdk && typeof supabaseBrowserSdk.createClient === 'function')
 } else {
     console.error('Supabase CDN library is missing or invalid.');
 }
+
+async function getPublicSettings() {
+    if (!window.supabase || typeof window.supabase.from !== 'function') {
+        console.error('Supabase client is not initialized; public settings are unavailable.');
+        return null;
+    }
+
+    try {
+        const { data, error } = await window.supabase
+            .from('settings')
+            .select('dealer_name, phone, whatsapp, email, address, city, facebook, instagram')
+            .order('id', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+
+        if (error) {
+            console.error('Error fetching public settings:', error.message);
+            return null;
+        }
+
+        if (!data) return null;
+
+        Object.assign(window.CONFIG, {
+            dealerName: data.dealer_name || 'AutoMarket Maroc',
+            phone: data.phone || '',
+            whatsapp: data.whatsapp || '',
+            email: data.email || '',
+            address: data.address || '',
+            city: data.city || '',
+            facebook: data.facebook || '',
+            instagram: data.instagram || ''
+        });
+        return window.CONFIG;
+    } catch (error) {
+        console.error('Unexpected error fetching public settings:', error);
+        return null;
+    }
+}
+
+window.getPublicSettings = getPublicSettings;
 
 /**
  * دالة جلب السيارات المتاحة للـ Frontend

@@ -4,6 +4,7 @@
 
     let isRedirecting = false;
     let sessionExpiryTimer = null;
+    const SESSION_CLOCK_SKEW_MS = 60 * 1000;
     window.__dashboardAuthRedirectReason = null;
 
     const redirectToLogin = (reason) => {
@@ -20,14 +21,14 @@
 
     const isSessionExpired = (session) => (
         Number.isFinite(Number(session?.expires_at))
-        && Number(session.expires_at) * 1000 <= Date.now()
+        && Number(session.expires_at) * 1000 <= Date.now() - SESSION_CLOCK_SKEW_MS
     );
 
     const scheduleSessionExpiry = (session) => {
         if (sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
         if (!Number.isFinite(Number(session?.expires_at))) return;
 
-        const expiresAt = Number(session.expires_at) * 1000;
+        const expiresAt = Number(session.expires_at) * 1000 + SESSION_CLOCK_SKEW_MS;
         const delay = expiresAt - Date.now();
         if (delay <= 0) {
             redirectToLogin('session-expired');

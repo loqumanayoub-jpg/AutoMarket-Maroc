@@ -1,15 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
+const config = require('../🌐 Frontend/js/config.js');
 
 (async function () {
   try {
-    const supJsPath = 'C:/AutoMarket Maroc/🌐 Frontend/js/supabase.js';
-    const supJs = fs.readFileSync(supJsPath, 'utf8');
-    const url = (supJs.match(/window\.SUPABASE_URL\s*=\s*'([^']+)'/) || [])[1];
-    const key = (supJs.match(/window\.SUPABASE_ANON_KEY\s*=\s*'([^']+)'/) || [])[1];
+    const url = config.supabaseUrl;
+    const key = config.supabaseAnonKey;
     if (!url || !key) {
-      console.log(JSON.stringify({ successCount: 0, failureCount: 15, results: [], fatal: 'Missing Supabase URL or anon key in frontend configuration' }, null, 2));
+      console.log(JSON.stringify({ successCount: 0, failureCount: 15, results: [], fatal: 'Missing public Supabase configuration' }, null, 2));
       process.exit(1);
     }
 

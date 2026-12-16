@@ -1,15 +1,28 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>AutoMarket Maroc | Voitures d'occasion</title>
+  <title data-i18n="seo_home_title">AutoMarket Maroc | Voitures d'occasion</title>
 
   <meta
     name="description"
-    content="AutoMarket Maroc - Découvrez nos voitures d'occasion vérifiées au meilleur prix."
+    content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc."
   >
+  <link rel="canonical" href="https://automarket-maroc.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_MA">
+  <meta property="og:site_name" content="AutoMarket Maroc">
+  <meta property="og:title" content="AutoMarket Maroc | Voitures d'occasion">
+  <meta property="og:description" content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc.">
+  <meta property="og:url" content="https://automarket-maroc.vercel.app/">
+  <meta property="og:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AutoMarket Maroc | Voitures d'occasion">
+  <meta name="twitter:description" content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc.">
+  <meta name="twitter:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <script id="autoDealerJsonLd" type="application/ld+json"></script>
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -30,7 +43,7 @@
 
         <div>
           <strong id="dealerName">AutoMarket Maroc</strong>
-          <span>Votre confiance, notre priorité</span>
+          <span data-i18n="brand_tagline">Votre confiance, notre priorité</span>
         </div>
       </a>
 
@@ -45,15 +58,19 @@
 
       <nav class="main-nav" id="mainNav">
 
-        <a href="#home">Accueil</a>
-        <a href="#cars">Voitures</a>
-        <a href="#features">Services</a>
-        <a href="#sell">Vendre</a>
-        <a href="#reviews">Avis</a>
-        <a href="#faq">FAQ</a>
-        <a href="#contact">Contact</a>
+        <a href="#home" data-i18n="nav_home">Accueil</a>
+        <a href="#cars" data-i18n="nav_cars">Voitures</a>
+        <a href="#features" data-i18n="nav_features">Services</a>
+        <a href="#sell" data-i18n="nav_sell">Vendre</a>
+        <a href="#reviews" data-i18n="nav_reviews">Avis</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
 
       </nav>
+      <div class="language-switcher" aria-label="Language">
+        <button type="button" data-language="fr" aria-pressed="true">FR</button>
+        <button type="button" data-language="ar" aria-pressed="false">AR</button>
+      </div>
 
     </div>
   </header>
@@ -87,16 +104,16 @@
 
         <div class="hero-text">
 
-          <span class="hero-badge">
+          <span class="hero-badge" data-i18n="hero_badge">
             ✓ Véhicules vérifiés au Maroc
           </span>
 
           <h1>
-            Trouvez la voiture
-            <span>qui vous correspond.</span>
+            <span data-i18n="hero_title">Trouvez la voiture</span>
+            <span data-i18n="hero_title_emphasis">qui vous correspond.</span>
           </h1>
 
-          <p>
+          <p data-i18n="hero_description">
             Une sélection de voitures d'occasion vérifiées,
             transparentes et prêtes à prendre la route.
           </p>
@@ -104,7 +121,7 @@
           <div class="hero-buttons">
 
             <a href="#cars" class="btn btn-primary">
-              Voir les voitures
+              <span data-i18n="hero_view_cars">Voir les voitures</span>
             </a>
 
             <a
@@ -114,7 +131,7 @@
               rel="noopener"
               class="btn btn-whatsapp"
             >
-              💬 Contacter WhatsApp
+              <span data-i18n="hero_whatsapp">💬 Contacter WhatsApp</span>
             </a>
 
           </div>
@@ -123,17 +140,17 @@
 
             <div>
               <strong>✓</strong>
-              <span>Véhicules inspectés</span>
+              <span data-i18n="trust_inspected">Véhicules inspectés</span>
             </div>
 
             <div>
               <strong>✓</strong>
-              <span>Prix transparents</span>
+              <span data-i18n="trust_prices">Prix transparents</span>
             </div>
 
             <div>
               <strong>✓</strong>
-              <span>Accompagnement</span>
+              <span data-i18n="trust_support">Accompagnement</span>
             </div>
 
           </div>
@@ -152,13 +169,13 @@
       <div class="search-card">
 
         <div class="search-heading">
-          <span>RECHERCHE</span>
+          <span data-i18n="search_eyebrow">RECHERCHE</span>
 
-          <h2>
+          <h2 data-i18n="search_title">
             Trouvez votre prochaine voiture
           </h2>
 
-          <p>
+          <p data-i18n="search_description">
             Filtrez notre sélection selon vos besoins.
           </p>
         </div>
@@ -166,54 +183,54 @@
         <form id="searchForm" class="search-grid">
 
           <div class="input-group">
-            <label for="brandFilter">Marque</label>
+            <label for="brandFilter" data-i18n="label_brand">Marque</label>
 
             <select id="brandFilter">
-              <option value="">Toutes les marques</option>
+              <option value="" data-i18n="brand_all">Toutes les marques</option>
             </select>
           </div>
 
 
           <div class="input-group">
-            <label for="fuelFilter">Carburant</label>
+            <label for="fuelFilter" data-i18n="label_fuel">Carburant</label>
 
             <select id="fuelFilter">
-              <option value="">Tous</option>
-              <option value="Diesel">Diesel</option>
-              <option value="Essence">Essence</option>
-              <option value="Hybride">Hybride</option>
+              <option value="" data-i18n="fuel_all">Tous</option>
+              <option value="Diesel" data-i18n="fuel_diesel">Diesel</option>
+              <option value="Essence" data-i18n="fuel_petrol">Essence</option>
+              <option value="Hybride" data-i18n="fuel_hybrid">Hybride</option>
             </select>
           </div>
 
 
           <div class="input-group">
-            <label for="transFilter">Boîte</label>
+            <label for="transFilter" data-i18n="label_transmission">Boîte</label>
 
             <select id="transFilter">
-              <option value="">Toutes</option>
-              <option value="Manuelle">Manuelle</option>
-              <option value="Automatique">Automatique</option>
+              <option value="" data-i18n="transmission_all">Toutes</option>
+              <option value="Manuelle" data-i18n="transmission_manual">Manuelle</option>
+              <option value="Automatique" data-i18n="transmission_automatic">Automatique</option>
             </select>
           </div>
 
 
           <div class="input-group">
-            <label for="cityFilter">Ville</label>
+            <label for="cityFilter" data-i18n="label_city">Ville</label>
 
             <select id="cityFilter">
-              <option value="">Toutes les villes</option>
+              <option value="" data-i18n="city_all">Toutes les villes</option>
             </select>
           </div>
 
 
           <div class="input-group">
-            <label for="priceFilter">Prix maximum</label>
+            <label for="priceFilter" data-i18n="label_max_price">Prix maximum</label>
 
             <input
               id="priceFilter"
               type="number"
               min="0"
-              placeholder="Ex: 150000"
+              placeholder="150000"
             >
           </div>
 
@@ -225,7 +242,7 @@
               type="submit"
               class="btn btn-primary"
             >
-              🔎 Rechercher
+              <span data-i18n="search_button">🔎 Rechercher</span>
             </button>
 
             <button
@@ -233,7 +250,7 @@
               type="button"
               class="btn btn-light"
             >
-              Réinitialiser
+              <span data-i18n="reset_button">Réinitialiser</span>
             </button>
 
           </div>
@@ -252,11 +269,11 @@
       <div class="section-heading">
 
         <div>
-          <span class="eyebrow">NOTRE SÉLECTION</span>
+          <span class="eyebrow" data-i18n="cars_eyebrow">NOTRE SÉLECTION</span>
 
-          <h2>Voitures disponibles</h2>
+          <h2 data-i18n="cars_title">Voitures disponibles</h2>
 
-          <p>
+          <p data-i18n="cars_description">
             Découvrez nos véhicules sélectionnés et inspectés.
           </p>
         </div>
@@ -276,7 +293,7 @@
 
       <div class="cars-pagination">
         <button id="loadMoreCars" class="btn btn-primary" type="button" hidden>
-          Voir plus de voitures
+          <span data-i18n="load_more">Voir plus de voitures</span>
         </button>
       </div>
 
@@ -289,11 +306,11 @@
 
       <div class="section-heading centered">
 
-        <span class="eyebrow">POURQUOI NOUS</span>
+        <span class="eyebrow" data-i18n="features_eyebrow">POURQUOI NOUS</span>
 
-        <h2>Une expérience automobile différente</h2>
+        <h2 data-i18n="features_title">Une expérience automobile différente</h2>
 
-        <p>
+        <p data-i18n="features_description">
           Nous voulons rendre l'achat d'une voiture simple,
           transparent et rassurant.
         </p>
@@ -307,9 +324,9 @@
 
           <div class="feature-icon">🛡️</div>
 
-          <h3>Véhicules inspectés</h3>
+          <h3 data-i18n="feature_inspected_title">Véhicules inspectés</h3>
 
-          <p>
+          <p data-i18n="feature_inspected_text">
             Chaque véhicule peut être contrôlé avant sa mise en vente.
           </p>
 
@@ -320,9 +337,9 @@
 
           <div class="feature-icon">💎</div>
 
-          <h3>Prix transparents</h3>
+          <h3 data-i18n="feature_prices_title">Prix transparents</h3>
 
-          <p>
+          <p data-i18n="feature_prices_text">
             Des prix affichés clairement, sans frais cachés.
           </p>
 
@@ -333,9 +350,9 @@
 
           <div class="feature-icon">🚚</div>
 
-          <h3>Livraison au Maroc</h3>
+          <h3 data-i18n="feature_delivery_title">Livraison au Maroc</h3>
 
-          <p>
+          <p data-i18n="feature_delivery_text">
             Nous pouvons organiser la livraison dans plusieurs villes.
           </p>
 
@@ -346,9 +363,9 @@
 
           <div class="feature-icon">🤝</div>
 
-          <h3>Accompagnement</h3>
+          <h3 data-i18n="feature_support_title">Accompagnement</h3>
 
-          <p>
+          <p data-i18n="feature_support_text">
             Notre équipe vous accompagne avant et après votre achat.
           </p>
 
@@ -369,23 +386,23 @@
 
           <div class="sell-intro">
 
-            <span class="eyebrow">VENDEZ VOTRE VOITURE</span>
+            <span class="eyebrow" data-i18n="sell_eyebrow">VENDEZ VOTRE VOITURE</span>
 
-            <h2>
+            <h2 data-i18n="sell_title">
               Votre voiture mérite
               le meilleur prix.
             </h2>
 
-            <p>
+            <p data-i18n="sell_description">
               Envoyez-nous les informations de votre véhicule
               et notre équipe vous contactera.
             </p>
 
             <div class="sell-steps-preview">
 
-              <span>01 Informations</span>
-              <span>02 État</span>
-              <span>03 Photos</span>
+              <span data-i18n="sell_step_info">01 Informations</span>
+              <span data-i18n="sell_step_condition">02 État</span>
+              <span data-i18n="sell_step_photos">03 Photos</span>
 
             </div>
 
@@ -399,8 +416,8 @@
             <div class="wizard-step active" data-step="1">
 
               <div class="wizard-header">
-                <span>Étape 1 / 3</span>
-                <h3>Informations générales</h3>
+                <span data-i18n="step_one">Étape 1 / 3</span>
+                <h3 data-i18n="general_info">Informations générales</h3>
               </div>
 
 
@@ -408,7 +425,7 @@
 
                 <div class="input-group">
                   <label for="sellerName">
-                    Votre nom
+                    <span data-i18n="your_name">Votre nom</span>
                   </label>
 
                   <input
@@ -416,14 +433,13 @@
                     name="sellerName"
                     type="text"
                     required
-                    placeholder="Votre nom"
                   >
                 </div>
 
 
                 <div class="input-group">
                   <label for="sellerPhone">
-                    Téléphone
+                    <span data-i18n="phone">Téléphone</span>
                   </label>
 
                   <input
@@ -438,7 +454,7 @@
 
                 <div class="input-group">
                   <label for="sellBrand">
-                    Marque
+                    <span data-i18n="label_brand">Marque</span>
                   </label>
 
                   <input
@@ -446,14 +462,13 @@
                     name="sellBrand"
                     type="text"
                     required
-                    placeholder="Ex: Dacia"
                   >
                 </div>
 
 
                 <div class="input-group">
                   <label for="sellModel">
-                    Modèle
+                    <span data-i18n="model">Modèle</span>
                   </label>
 
                   <input
@@ -461,14 +476,13 @@
                     name="sellModel"
                     type="text"
                     required
-                    placeholder="Ex: Duster"
                   >
                 </div>
 
 
                 <div class="input-group">
                   <label for="sellYear">
-                    Année
+                    <span data-i18n="year">Année</span>
                   </label>
 
                   <input
@@ -485,7 +499,7 @@
 
                 <div class="input-group">
                   <label for="sellPrice">
-                    Prix souhaité (MAD)
+                    <span data-i18n="desired_price">Prix souhaité (MAD)</span>
                   </label>
 
                   <input
@@ -507,7 +521,7 @@
                   type="button"
                   class="btn btn-primary next-step"
                 >
-                  Continuer →
+                  <span data-i18n="continue">Continuer →</span>
                 </button>
 
               </div>
@@ -520,8 +534,8 @@
             <div class="wizard-step" data-step="2">
 
               <div class="wizard-header">
-                <span>Étape 2 / 3</span>
-                <h3>État et caractéristiques</h3>
+                <span data-i18n="step_two">Étape 2 / 3</span>
+                <h3 data-i18n="condition_details">État et caractéristiques</h3>
               </div>
 
 
@@ -529,28 +543,28 @@
 
                 <div class="input-group">
                   <label for="sellFuel">
-                    Carburant
+                    <span data-i18n="label_fuel">Carburant</span>
                   </label>
 
                   <select id="sellFuel" name="sellFuel">
-                    <option value="Diesel">Diesel</option>
-                    <option value="Essence">Essence</option>
-                    <option value="Hybride">Hybride</option>
+                    <option value="Diesel" data-i18n="fuel_diesel">Diesel</option>
+                    <option value="Essence" data-i18n="fuel_petrol">Essence</option>
+                    <option value="Hybride" data-i18n="fuel_hybrid">Hybride</option>
                   </select>
                 </div>
 
 
                 <div class="input-group">
                   <label for="sellTransmission">
-                    Boîte
+                    <span data-i18n="label_transmission">Boîte</span>
                   </label>
 
                   <select
                     id="sellTransmission"
                     name="sellTransmission"
                   >
-                    <option value="Manuelle">Manuelle</option>
-                    <option value="Automatique">
+                    <option value="Manuelle" data-i18n="transmission_manual">Manuelle</option>
+                    <option value="Automatique" data-i18n="transmission_automatic">
                       Automatique
                     </option>
                   </select>
@@ -559,7 +573,7 @@
 
                 <div class="input-group">
                   <label for="sellMileage">
-                    Kilométrage
+                    <span data-i18n="mileage">Kilométrage</span>
                   </label>
 
                   <input
@@ -575,7 +589,7 @@
 
                 <div class="input-group">
                   <label for="sellCity">
-                    Ville
+                    <span data-i18n="label_city">Ville</span>
                   </label>
 
                   <input
@@ -593,14 +607,13 @@
               <div class="input-group">
 
                 <label for="sellDescription">
-                  Décrivez votre voiture
+                  <span data-i18n="describe_car">Décrivez votre voiture</span>
                 </label>
 
                 <textarea
                   id="sellDescription"
                   name="sellDescription"
                   rows="5"
-                  placeholder="État général, entretien, options..."
                 ></textarea>
 
               </div>
@@ -612,14 +625,14 @@
                   type="button"
                   class="btn btn-light prev-step"
                 >
-                  ← Retour
+                  <span data-i18n="back">← Retour</span>
                 </button>
 
                 <button
                   type="button"
                   class="btn btn-primary next-step"
                 >
-                  Continuer →
+                  <span data-i18n="continue">Continuer →</span>
                 </button>
 
               </div>
@@ -632,8 +645,8 @@
             <div class="wizard-step" data-step="3">
 
               <div class="wizard-header">
-                <span>Étape 3 / 3</span>
-                <h3>Photos du véhicule</h3>
+                <span data-i18n="step_three">Étape 3 / 3</span>
+                <h3 data-i18n="vehicle_photos">Photos du véhicule</h3>
               </div>
 
 
@@ -641,9 +654,7 @@
 
                 <span class="upload-icon">📸</span>
 
-                <strong>
-                  Ajoutez les photos de votre voiture
-                </strong>
+                <strong data-i18n="upload_photos">Ajoutez les photos de votre voiture</strong>
 
                 <small>
                   JPG, PNG ou WEBP
@@ -672,14 +683,14 @@
                   type="button"
                   class="btn btn-light prev-step"
                 >
-                  ← Retour
+                  <span data-i18n="back">← Retour</span>
                 </button>
 
                 <button
                   type="submit"
                   class="btn btn-whatsapp"
                 >
-                  💬 Envoyer via WhatsApp
+                  <span data-i18n="send_whatsapp">💬 Envoyer via WhatsApp</span>
                 </button>
 
               </div>
@@ -701,11 +712,11 @@
 
       <div class="section-heading centered">
 
-        <span class="eyebrow">AVIS CLIENTS</span>
+        <span class="eyebrow" data-i18n="reviews_eyebrow">AVIS CLIENTS</span>
 
-        <h2>Ce que disent nos clients</h2>
+        <h2 data-i18n="reviews_title">Ce que disent nos clients</h2>
 
-        <p>
+        <p data-i18n="reviews_demo">
           Témoignages de démonstration pour la présentation du site.
         </p>
 
@@ -718,12 +729,12 @@
 
           <div class="stars">★★★★★</div>
 
-          <p>
+          <p data-i18n="review_one">
             "Très bonne expérience. La voiture correspondait
             parfaitement aux informations présentées."
           </p>
 
-          <strong>Client Demo</strong>
+          <strong data-i18n="review_demo_client">Client Demo</strong>
           <span>Casablanca</span>
 
         </article>
@@ -733,12 +744,12 @@
 
           <div class="stars">★★★★★</div>
 
-          <p>
+          <p data-i18n="review_two">
             "Une équipe professionnelle et une communication
             rapide."
           </p>
 
-          <strong>Client Demo</strong>
+          <strong data-i18n="review_demo_client">Client Demo</strong>
           <span>Rabat</span>
 
         </article>
@@ -748,11 +759,11 @@
 
           <div class="stars">★★★★★</div>
 
-          <p>
+          <p data-i18n="review_three">
             "Le processus d'achat était simple et transparent."
           </p>
 
-          <strong>Client Demo</strong>
+          <strong data-i18n="review_demo_client">Client Demo</strong>
           <span>Marrakech</span>
 
         </article>
@@ -770,9 +781,9 @@
 
         <div class="section-heading centered">
 
-          <span class="eyebrow">FAQ</span>
+          <span class="eyebrow" data-i18n="faq_eyebrow">FAQ</span>
 
-          <h2>Questions fréquentes</h2>
+          <h2 data-i18n="faq_title">Questions fréquentes</h2>
 
         </div>
 
@@ -781,11 +792,11 @@
 
           <details>
             <summary>
-              Comment acheter une voiture ?
+              <span data-i18n="faq_buy_question">Comment acheter une voiture ?</span>
               <span>+</span>
             </summary>
 
-            <p>
+            <p data-i18n="faq_buy_answer">
               Choisissez une voiture, consultez ses informations
               puis contactez-nous via WhatsApp ou téléphone.
             </p>
@@ -794,11 +805,11 @@
 
           <details>
             <summary>
-              Les voitures sont-elles inspectées ?
+              <span data-i18n="faq_inspection_question">Les voitures sont-elles inspectées ?</span>
               <span>+</span>
             </summary>
 
-            <p>
+            <p data-i18n="faq_inspection_answer">
               Les véhicules présentés comme vérifiés sont inspectés
               selon le processus de démonstration du site.
             </p>
@@ -807,11 +818,11 @@
 
           <details>
             <summary>
-              Proposez-vous une garantie ?
+              <span data-i18n="faq_warranty_question">Proposez-vous une garantie ?</span>
               <span>+</span>
             </summary>
 
-            <p>
+            <p data-i18n="faq_warranty_answer">
               La garantie dépend du véhicule. Consultez la fiche
               de chaque voiture pour connaître les conditions.
             </p>
@@ -820,11 +831,11 @@
 
           <details>
             <summary>
-              Quels documents sont nécessaires ?
+              <span data-i18n="faq_documents_question">Quels documents sont nécessaires ?</span>
               <span>+</span>
             </summary>
 
-            <p>
+            <p data-i18n="faq_documents_answer">
               Les documents nécessaires dépendent de la transaction.
               Notre équipe vous accompagne dans les démarches.
             </p>
@@ -839,13 +850,13 @@
 
     <!-- ================= CONTACT ================= -->
 
-    <section id="contact" class="section container">
+    <section id="contact" class="section container" hidden>
 
       <div class="section-heading">
 
         <div>
-          <span class="eyebrow">CONTACT</span>
-          <h2>Venez nous rencontrer</h2>
+          <span class="eyebrow" data-i18n="contact_eyebrow">CONTACT</span>
+          <h2 data-i18n="contact_title">Venez nous rencontrer</h2>
         </div>
 
       </div>
@@ -855,43 +866,37 @@
 
         <div class="contact-info">
 
-          <div class="contact-item">
+          <div class="contact-item" id="addressItem" hidden>
             <span>📍</span>
 
             <div>
-              <strong>Adresse</strong>
-              <p id="addressText">
-                123 Avenue Mohammed V, Casablanca
-              </p>
+              <strong data-i18n="address">Adresse</strong>
+              <p id="addressText"></p>
             </div>
           </div>
 
 
-          <div class="contact-item">
+          <div class="contact-item" id="phoneItem" hidden>
             <span>📞</span>
 
             <div>
-              <strong>Téléphone</strong>
+              <strong data-i18n="phone">Téléphone</strong>
 
               <p>
-                <a id="phoneText" href="#">
-                  +212 645 823 515
-                </a>
+                <a id="phoneText"></a>
               </p>
             </div>
           </div>
 
 
-          <div class="contact-item">
+          <div class="contact-item" id="emailItem" hidden>
             <span>✉️</span>
 
             <div>
-              <strong>Email</strong>
+              <strong data-i18n="email">Email</strong>
 
               <p>
-                <a id="emailText" href="#">
-                  info@automarket.ma
-                </a>
+                <a id="emailText"></a>
               </p>
             </div>
           </div>
@@ -903,19 +908,19 @@
             target="_blank"
             rel="noopener"
             class="btn btn-whatsapp contact-wa"
+            hidden
           >
-            💬 Nous contacter sur WhatsApp
+            <span data-i18n="contact_whatsapp">💬 Nous contacter sur WhatsApp</span>
           </a>
 
         </div>
 
 
-        <div class="map-box">
+        <div class="map-box" id="mapBox" hidden>
 
           <iframe
             id="mapEmbed"
-            title="AutoMarket Maroc - Casablanca"
-            src="https://www.google.com/maps?q=Casablanca,Morocco&output=embed"
+            title="AutoMarket Maroc - Maroc"
             loading="lazy"
             allowfullscreen
           ></iframe>
@@ -946,7 +951,7 @@
           <strong>AutoMarket Maroc</strong>
         </div>
 
-        <p>
+        <p data-i18n="footer_intro">
           Votre partenaire pour acheter et vendre
           des voitures d'occasion au Maroc.
         </p>
@@ -956,30 +961,30 @@
 
       <div>
 
-        <h3>Navigation</h3>
+        <h3 data-i18n="footer_navigation">Navigation</h3>
 
-        <a href="#home">Accueil</a>
-        <a href="#cars">Voitures</a>
-        <a href="#sell">Vendre</a>
-        <a href="#reviews">Avis</a>
-        <a href="#faq">FAQ</a>
+        <a href="#home" data-i18n="nav_home">Accueil</a>
+        <a href="#cars" data-i18n="nav_cars">Voitures</a>
+        <a href="#sell" data-i18n="nav_sell">Vendre</a>
+        <a href="#reviews" data-i18n="nav_reviews">Avis</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
 
       </div>
 
 
-      <div>
+      <div id="footerSocialGroup" hidden>
 
-        <h3>Réseaux</h3>
+        <h3 data-i18n="footer_social">Réseaux</h3>
 
-        <a id="facebookLink" href="#" target="_blank">
+        <a id="facebookLink" target="_blank" rel="noopener" hidden>
           Facebook
         </a>
 
-        <a id="instagramLink" href="#" target="_blank">
+        <a id="instagramLink" target="_blank" rel="noopener" hidden>
           Instagram
         </a>
 
-        <a id="footerWhatsapp" href="#" target="_blank">
+        <a id="footerWhatsapp" target="_blank" rel="noopener" hidden>
           WhatsApp
         </a>
 
@@ -993,7 +998,7 @@
       <p>
         © <span id="year"></span>
         AutoMarket Maroc.
-        Tous droits réservés.
+        <span data-i18n="footer_rights">Tous droits réservés.</span>
       </p>
 
     </div>
@@ -1005,11 +1010,11 @@
 
   <a
     id="floatingWhatsapp"
-    href="#"
     target="_blank"
     rel="noopener"
     class="floating-whatsapp"
     aria-label="Contacter AutoMarket Maroc sur WhatsApp"
+    hidden
   >
     💬
   </a>
@@ -1019,6 +1024,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/cars.js"></script>
 <script src="js/script.js"></script>
 

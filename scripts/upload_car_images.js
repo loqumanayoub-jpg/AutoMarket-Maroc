@@ -1,19 +1,16 @@
 const fs = require('fs');
 const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
+const config = require('../🌐 Frontend/js/config.js');
 
 (async function(){
   try {
-    const supJsPath = path.resolve('C:/AutoMarket Maroc/🌐 Frontend/js/supabase.js');
-    const supJs = fs.readFileSync(supJsPath, 'utf8');
-    const urlMatch = supJs.match(/window\.SUPABASE_URL\s*=\s*'([^']+)'/);
-    const keyMatch = supJs.match(/window\.SUPABASE_ANON_KEY\s*=\s*'([^']+)'/);
-    if (!urlMatch || !keyMatch) {
-      console.error(JSON.stringify({ fatal: 'Could not read SUPABASE_URL or SUPABASE_ANON_KEY from supabase.js' }));
+    const url = config.supabaseUrl;
+    const key = config.supabaseAnonKey;
+    if (!url || !key) {
+      console.error(JSON.stringify({ fatal: 'Could not read public Supabase configuration' }));
       process.exit(1);
     }
-    const url = urlMatch[1];
-    const key = keyMatch[1];
 
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
