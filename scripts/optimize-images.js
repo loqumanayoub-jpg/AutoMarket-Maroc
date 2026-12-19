@@ -2,7 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const heroDirectory = path.resolve(__dirname, '..', '🌐 Frontend', 'images', 'hero');
+const heroDirectory = path.resolve(__dirname, '..', 'frontend', 'images', 'hero');
 const widths = [800, 1600];
 const maxBytes = 200_000;
 const qualities = [82, 74, 66, 58, 50, 42, 34, 26];

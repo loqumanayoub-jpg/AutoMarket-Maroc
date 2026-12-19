@@ -1,6 +1,6 @@
 ﻿-- Canonical messages schema for fresh setup.
 -- This migration intentionally contains no RLS policies; apply the canonical
--- policies from Backend . Security/permissions.sql after creating the tables.
+-- policies from backend-security/permissions.sql after creating the tables.
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.messages (
@@ -16,6 +16,6 @@ CREATE TABLE IF NOT EXISTS public.messages (
   CONSTRAINT messages_status_check CHECK (status IN ('new', 'read', 'replied', 'archived'))
 );
 
--- RLS and policies are defined centrally in Backend . Security/permissions.sql.
+-- RLS and policies are defined centrally in backend-security/permissions.sql.
 
 COMMIT;

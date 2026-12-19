@@ -115,7 +115,7 @@ Suggested ownership:
 
 Owns:
 
-- `🌐 Frontend/`
+- `frontend/`
 - public UI
 - responsive design
 - typography
@@ -189,7 +189,7 @@ Avoid simultaneous edits to critical files.
 
 Examples:
 
-`🌐 Frontend/js/supabase.js`
+`frontend/js/supabase.js`
 → Supabase/Data Agent primary owner
 
 `dashboard/js/auth.js`
@@ -198,10 +198,10 @@ Examples:
 `dashboard/js/cars.js`
 → Dashboard Agent primary owner
 
-`🌐 Frontend/js/script.js`
+`frontend/js/script.js`
 → Frontend Agent primary owner
 
-`🌐 Frontend/css/style.css`
+`frontend/css/style.css`
 → Frontend/UI Agent primary owner
 
 If two specialists must touch the same file, coordinate the work sequentially.

@@ -179,7 +179,7 @@ function showErrorState(container, message) {
 }
 
 function renderCarsTable(container, cars) {
-    const defaultPlaceholder = '../🌐 Frontend/images/placeholder.svg';
+    const defaultPlaceholder = '../frontend/images/placeholder.svg';
     const statusLabels = {
         available: 'متاحة',
         sold: 'مباعة',
@@ -198,7 +198,7 @@ function renderCarsTable(container, cars) {
 
         return `
             <tr>
-                <td><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" style="width:70px; height:50px; object-fit:cover; border-radius:4px;" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='../🌐 Frontend/images/placeholder.svg';" /></td>
+                <td><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" style="width:70px; height:50px; object-fit:cover; border-radius:4px;" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='../frontend/images/placeholder.svg';" /></td>
                 <td><strong>${escapeHtml(title)}</strong></td>
                 <td>${escapeHtml(String(car.year || '—'))}</td>
                 <td>${escapeHtml(Number.isFinite(price) && price ? price.toLocaleString() : '—')} MAD</td>

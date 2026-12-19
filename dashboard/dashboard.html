@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>لوحة التحكم - AutoMarket Maroc</title>
 
-  <link rel="stylesheet" href="../🌐 Frontend/css/style.css">
+  <link rel="stylesheet" href="../frontend/css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
 
@@ -16,7 +16,7 @@
     <aside class="sidebar-panel">
       <div>
         <div class="brand-lockup">
-          <img src="../🌐 Frontend/images/logo/logo.png" alt="AutoMarket Maroc Logo">
+          <img src="../frontend/images/logo/logo.png" alt="AutoMarket Maroc Logo">
           <div>
             <strong>AutoMarket Maroc</strong>
             <span>Gestion automobile</span>
@@ -319,7 +319,7 @@
 
   <!-- Dependencies -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../🌐 Frontend/js/supabase.js"></script>
+  <script src="../frontend/js/supabase.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/ui.js"></script>
@@ -857,10 +857,10 @@
               safeUrl(
                 resolvePublicImageUrl(
                   car.main_image,
-                  '../🌐 Frontend/images/placeholder.svg'
+                  '../frontend/images/placeholder.svg'
                 ),
                 true
-              ) || '../🌐 Frontend/images/placeholder.svg';
+              ) || '../frontend/images/placeholder.svg';
 
             const carLabel =
               `${car.brand || ''} ${car.model || ''}`
@@ -884,7 +884,7 @@
                     decoding="async"
                     onerror="
                       this.onerror=null;
-                      this.src='../🌐 Frontend/images/placeholder.svg';
+                      this.src='../frontend/images/placeholder.svg';
                     "
                   />
                 </td>
@@ -982,7 +982,7 @@
                 if (!carId) return;
 
                 window.open(
-                  `../🌐 Frontend/car-details.html?id=${encodeURIComponent(carId)}`,
+                  `../frontend/car-details.html?id=${encodeURIComponent(carId)}`,
                   '_blank',
                   'noopener'
                 );

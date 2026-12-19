@@ -76,7 +76,7 @@ Before changing client behavior:
 
 inspect:
 
-`🌐 Frontend/js/supabase.js`
+`frontend/js/supabase.js`
 
 Confirm:
 

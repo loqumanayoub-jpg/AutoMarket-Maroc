@@ -1,7 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createClient } = require('@supabase/supabase-js');
-const config = require('../🌐 Frontend/js/config.js');
+const config = require('../frontend/js/config.js');
 
 const outputDirectory = path.resolve(__dirname, '..');
 const xmlEscape = (value) => String(value)

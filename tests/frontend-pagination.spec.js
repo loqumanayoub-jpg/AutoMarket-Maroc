@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
 
-const frontendRoot = path.resolve(__dirname, '..', '🌐 Frontend');
+const frontendRoot = path.resolve(__dirname, '..', 'frontend');
 let server;
 let baseUrl;
 

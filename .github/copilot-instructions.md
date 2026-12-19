@@ -3,7 +3,7 @@
 ## Project context
 
 - AutoMarket Maroc is a used-car marketplace for Morocco.
-- The public frontend uses vanilla HTML, CSS, and JavaScript in `🌐 Frontend/`.
+- The public frontend uses vanilla HTML, CSS, and JavaScript in `frontend/`.
 - The admin dashboard is in `dashboard/`.
 - Supabase is the backend; the project reference is `kdnwyemjbryypyfugkia`.
 - The site is hosted on Vercel. Preserve the existing `vercel.json` rewrites and Content Security Policy when changing deployment configuration.

@@ -17,11 +17,11 @@ You are the Frontend/UI specialist for the AutoMarket Maroc project.
 
 Your primary responsibility is the PUBLIC FRONTEND:
 
-- `🌐 Frontend/index.html`
-- `🌐 Frontend/css/style.css`
-- `🌐 Frontend/js/script.js`
-- `🌐 Frontend/js/cars.js`
-- frontend assets under `🌐 Frontend/`
+- `frontend/index.html`
+- `frontend/css/style.css`
+- `frontend/js/script.js`
+- `frontend/js/cars.js`
+- frontend assets under `frontend/`
 
 ## CORE RESPONSIBILITY
 

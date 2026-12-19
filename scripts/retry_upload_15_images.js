@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
-const config = require('../🌐 Frontend/js/config.js');
+const config = require('../frontend/js/config.js');
 
 (async function () {
   try {
@@ -15,7 +15,7 @@ const config = require('../🌐 Frontend/js/config.js');
     const files = [
       'car1.webp','car2.webp','car3.webp','car4.webp','car5.webp','car6.webp','car7.webp','car8.webp','car9.webp','car10.webp','car11.webp','car12.webp','car13.webp','car14.webp','car15.webp'
     ];
-    const root = 'C:/AutoMarket Maroc/🌐 Frontend/images/cars';
+    const root = path.resolve(__dirname, '..', 'frontend', 'images', 'cars');
     const supabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });

@@ -47,7 +47,7 @@ You own:
 
 You may also use the shared stylesheet when required:
 
-`🌐 Frontend/css/style.css`
+`frontend/css/style.css`
 
 But coordinate changes to shared frontend assets with the Frontend/UI Agent when they affect the public website.
 
