@@ -1,0 +1,61 @@
+.privacy-main {
+  padding-block: 48px 72px;
+}
+
+.privacy-document {
+  max-width: 860px;
+  margin-inline: auto;
+  padding: clamp(22px, 5vw, 48px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.privacy-heading {
+  margin-bottom: 32px;
+}
+
+.privacy-heading h1 {
+  margin: 8px 0;
+}
+
+.privacy-document section + section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.privacy-document h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+
+.privacy-document p {
+  margin: 0 0 12px;
+}
+
+.privacy-document li + li {
+  margin-top: 6px;
+}
+
+.privacy-contact {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.privacy-contact dt {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.privacy-contact dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+html[dir="rtl"] .privacy-document {
+  text-align: right;
+}

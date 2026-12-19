@@ -46,14 +46,14 @@ async function generateSitemap() {
   }
 
   const baseUrl = config.siteUrl.replace(/\/+$/, '');
+  const sitemapCars = cars.filter((car) => /^\d+$/.test(String(car.id)));
   const entries = [
     { url: `${baseUrl}/`, lastmod: isoDate(new Date()) },
-    ...cars
-      .filter((car) => /^\d+$/.test(String(car.id)))
-      .map((car) => ({
-        url: `${baseUrl}/car-details.html?id=${encodeURIComponent(String(car.id))}`,
-        lastmod: car.updated_at ? isoDate(car.updated_at) : ''
-      }))
+    { url: `${baseUrl}/privacy.html`, lastmod: isoDate(new Date()) },
+    ...sitemapCars.map((car) => ({
+      url: `${baseUrl}/car-details.html?id=${encodeURIComponent(String(car.id))}`,
+      lastmod: car.updated_at ? isoDate(car.updated_at) : ''
+    }))
   ];
 
   const sitemap = [
@@ -74,7 +74,7 @@ async function generateSitemap() {
     fs.writeFile(path.join(outputDirectory, 'sitemap.xml'), sitemap, 'utf8'),
     fs.writeFile(path.join(outputDirectory, 'robots.txt'), robots, 'utf8')
   ]);
-  console.log(`Generated sitemap for ${entries.length - 1} available vehicle(s).`);
+  console.log(`Generated sitemap for ${sitemapCars.length} available vehicle(s).`);
 }
 
 generateSitemap().catch((error) => {

@@ -870,6 +870,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   const sellForm =
     document.getElementById("sellForm");
 
+  const sellConsent = document.getElementById("sellConsent");
+  const sellConsentError = document.getElementById("sellConsentError");
+  if (sellConsent && sellConsentError) {
+    sellConsent.addEventListener("invalid", () => {
+      sellConsentError.hidden = false;
+      sellConsent.setAttribute("aria-invalid", "true");
+    });
+    sellConsent.addEventListener("change", () => {
+      sellConsentError.hidden = sellConsent.checked;
+      sellConsent.setAttribute("aria-invalid", String(!sellConsent.checked));
+    });
+  }
+
   const steps =
     document.querySelectorAll(
       ".wizard-step"
@@ -1041,6 +1054,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         event.preventDefault();
 
+        if (sellConsent && !sellConsent.checked) {
+          if (sellConsentError) sellConsentError.hidden = false;
+          sellConsent.setAttribute("aria-invalid", "true");
+          sellConsent.focus();
+          return;
+        }
+        if (sellConsentError) sellConsentError.hidden = true;
+
 
         const formData =
           new FormData(sellForm);
@@ -1117,6 +1138,70 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     );
 
+  }
+
+  const contactForm = document.getElementById("contactForm");
+  const contactConsent = document.getElementById("contactConsent");
+  const contactConsentError = document.getElementById("contactConsentError");
+  const contactFormStatus = document.getElementById("contactFormStatus");
+
+  if (contactForm && contactConsent && contactConsentError) {
+    contactConsent.addEventListener("invalid", () => {
+      contactConsentError.hidden = false;
+      contactConsent.setAttribute("aria-invalid", "true");
+    });
+    contactConsent.addEventListener("change", () => {
+      contactConsentError.hidden = contactConsent.checked;
+      contactConsent.setAttribute("aria-invalid", String(!contactConsent.checked));
+    });
+
+    contactForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!contactConsent.checked) {
+        contactConsentError.hidden = false;
+        contactConsent.setAttribute("aria-invalid", "true");
+        contactConsent.focus();
+        return;
+      }
+
+      contactConsentError.hidden = true;
+      contactConsent.setAttribute("aria-invalid", "false");
+      const submitButton = contactForm.querySelector('button[type="submit"]');
+      const formData = new FormData(contactForm);
+      if (submitButton) submitButton.disabled = true;
+      if (contactFormStatus) contactFormStatus.textContent = t("contact_sending");
+
+      try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-message`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            name: formData.get("name"),
+            phone: formData.get("phone"),
+            email: formData.get("email"),
+            subject: t("contact_form_subject"),
+            message: formData.get("message")
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Contact message request failed (${response.status}).`);
+        }
+
+        if (contactFormStatus) contactFormStatus.textContent = t("contact_submit_success");
+        contactForm.reset();
+        contactConsent.setAttribute("aria-invalid", "false");
+      } catch (error) {
+        console.error("Could not submit contact message:", error);
+        if (contactFormStatus) contactFormStatus.textContent = t("contact_submit_error");
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
   }
 
 });

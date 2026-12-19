@@ -2210,6 +2210,42 @@ html[dir="rtl"] .nav-item:hover {
   width: 100%;
 }
 
+.contact-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.contact-form h3 {
+  margin: 0;
+}
+
+.consent-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.consent-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.consent-checkbox input {
+  flex: 0 0 auto;
+  margin-top: 5px;
+}
+
+.consent-field a {
+  color: var(--primary);
+}
+
+.consent-error {
+  margin: 0;
+  color: #b91c1c;
+}
+
 .map-box {
   min-height: 300px;
 }

@@ -676,6 +676,14 @@
                 class="image-preview"
               ></div>
 
+              <div class="consent-field">
+                <div class="consent-checkbox">
+                  <input id="sellConsent" name="privacyConsent" type="checkbox" required aria-required="true" aria-describedby="sellConsentError">
+                  <label for="sellConsent" data-i18n="sell_consent_label">J’accepte le traitement de mes données pour traiter ma demande de vente.</label>
+                </div>
+                <a href="privacy.html" data-i18n="privacy_link_label">Lire la politique de confidentialité</a>
+                <p id="sellConsentError" class="consent-error" data-i18n="privacy_consent_error" role="alert" hidden>Veuillez accepter le traitement de vos données pour envoyer ce formulaire.</p>
+              </div>
 
               <div class="wizard-actions">
 
@@ -913,6 +921,36 @@
             <span data-i18n="contact_whatsapp">💬 Nous contacter sur WhatsApp</span>
           </a>
 
+          <form id="contactForm" class="contact-form">
+            <h3 data-i18n="contact_form_title">Envoyez-nous un message</h3>
+            <div class="input-group">
+              <label for="contactName" data-i18n="your_name">Votre nom</label>
+              <input id="contactName" name="name" type="text" maxlength="120" required>
+            </div>
+            <div class="input-group">
+              <label for="contactPhone" data-i18n="phone">Téléphone</label>
+              <input id="contactPhone" name="phone" type="tel" maxlength="40" required>
+            </div>
+            <div class="input-group">
+              <label for="contactEmail" data-i18n="email">Email</label>
+              <input id="contactEmail" name="email" type="email" maxlength="254">
+            </div>
+            <div class="input-group">
+              <label for="contactMessage" data-i18n="contact_message_label">Votre message</label>
+              <textarea id="contactMessage" name="message" rows="4" maxlength="5000" required></textarea>
+            </div>
+            <div class="consent-field">
+              <div class="consent-checkbox">
+                <input id="contactConsent" name="privacyConsent" type="checkbox" required aria-required="true" aria-describedby="contactConsentError">
+                <label for="contactConsent" data-i18n="contact_consent_label">J’accepte le traitement de mes données pour répondre à mon message.</label>
+              </div>
+              <a href="privacy.html" data-i18n="privacy_link_label">Lire la politique de confidentialité</a>
+              <p id="contactConsentError" class="consent-error" data-i18n="privacy_consent_error" role="alert" hidden>Veuillez accepter le traitement de vos données pour envoyer ce formulaire.</p>
+            </div>
+            <p id="contactFormStatus" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary" data-i18n="contact_submit">Envoyer</button>
+          </form>
+
         </div>
 
 
@@ -968,6 +1006,7 @@
         <a href="#sell" data-i18n="nav_sell">Vendre</a>
         <a href="#reviews" data-i18n="nav_reviews">Avis</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="privacy.html" data-i18n="privacy_link_label">Confidentialité</a>
 
       </div>
 

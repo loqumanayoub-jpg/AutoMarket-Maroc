@@ -230,3 +230,106 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   expect(vehicleData.offers['@type']).toBe('Offer');
   expect(vehicleData.offers.priceCurrency).toBe('MAD');
 });
+
+async function setupPublicPage(page) {
+  let submittedMessages = 0;
+  await page.route('**/*', (route) => {
+    const requestUrl = route.request().url();
+    if (requestUrl.includes('/functions/v1/submit-message')) {
+      submittedMessages += 1;
+      return route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
+    }
+    if (requestUrl.startsWith(baseUrl)) return route.continue();
+    return route.abort();
+  });
+  await page.addInitScript(() => {
+    const settings = {
+      dealer_name: 'Garage Test',
+      phone: '+212600000000',
+      whatsapp: '212600000000',
+      email: 'contact@example.test',
+      address: '1 rue du Test',
+      city: 'Rabat',
+    };
+    window.supabase = {
+      createClient() {
+        return {
+          from(tableName) {
+            return {
+              select() { return this; },
+              eq() { return this; },
+              order() { return this; },
+              limit() { return this; },
+              maybeSingle() {
+                return Promise.resolve({ data: tableName === 'settings' ? settings : null, error: null });
+              },
+              then(resolve, reject) {
+                return Promise.resolve({ data: [], error: null }).then(resolve, reject);
+              },
+            };
+          },
+        };
+      },
+    };
+  });
+  return () => submittedMessages;
+}
+
+test('contact form requires consent and shows an inline error', async ({ page }) => {
+  const getSubmittedMessages = await setupPublicPage(page);
+  await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#contact')).toBeVisible();
+  await page.locator('#contactName').fill('Test Client');
+  await page.locator('#contactPhone').fill('+212600000000');
+  await page.locator('#contactEmail').fill('client@example.test');
+  await page.locator('#contactMessage').fill('Je souhaite obtenir des informations.');
+
+  await page.locator('#contactForm button[type="submit"]').click();
+
+  await expect(page.locator('#contactConsentError')).toBeVisible();
+  await expect(page.locator('#contactConsent')).not.toBeChecked();
+  expect(getSubmittedMessages()).toBe(0);
+});
+
+test('sell form requires consent and shows an inline error before WhatsApp submission', async ({ page }) => {
+  const getSubmittedMessages = await setupPublicPage(page);
+  await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.locator('#sellerName').fill('Test Seller');
+  await page.locator('#sellerPhone').fill('+212600000000');
+  await page.locator('#sellBrand').fill('Toyota');
+  await page.locator('#sellModel').fill('Corolla');
+  await page.locator('#sellYear').fill('2020');
+  await page.locator('#sellPrice').fill('150000');
+  await page.locator('.wizard-step[data-step="1"] .next-step').click();
+  await page.locator('#sellMileage').fill('85000');
+  await page.locator('#sellCity').fill('Rabat');
+  await page.locator('.wizard-step[data-step="2"] .next-step').click();
+
+  await page.locator('#sellForm button[type="submit"]').click();
+
+  await expect(page.locator('#sellConsentError')).toBeVisible();
+  await expect(page.locator('#sellConsent')).not.toBeChecked();
+  expect(getSubmittedMessages()).toBe(0);
+});
+
+test('privacy notice loads in French and Arabic and footer links work', async ({ page }) => {
+  await setupPublicPage(page);
+  await page.goto(`${baseUrl}/privacy.html`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('h1')).toHaveText('Politique de confidentialité | AutoMarket Maroc');
+  await expect(page.locator('#privacyDealerName')).toHaveText('Garage Test');
+  await expect(page.getByText('[A COMPLETER]', { exact: false })).toHaveCount(2);
+  await page.getByRole('button', { name: 'AR', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('h1')).toHaveText('سياسة الخصوصية | أوتوماركت المغرب');
+
+  await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.locator('footer').getByRole('link', { name: 'سياسة الخصوصية' }).click();
+  await expect(page).toHaveURL(/\/privacy\.html$/);
+
+  await page.goto(`${baseUrl}/car-details.html`, { waitUntil: 'domcontentloaded' });
+  await page.locator('footer').getByRole('link', { name: 'سياسة الخصوصية' }).click();
+  await expect(page).toHaveURL(/\/privacy\.html$/);
+});
