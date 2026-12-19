@@ -1,5 +1,10 @@
 import { test } from '@playwright/test';
 
+test.skip(
+  !process.env.AM_ADMIN_EMAIL || !process.env.AM_ADMIN_PASSWORD,
+  'Skipping admin dashboard tests: AM_ADMIN_EMAIL / AM_ADMIN_PASSWORD not set'
+);
+
 const BASE = 'https://automarket-maroc.vercel.app/dashboard';
 
 async function login(page) {

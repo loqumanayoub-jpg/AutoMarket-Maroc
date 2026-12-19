@@ -1,2 +1,5 @@
 .vercel
 .env*
+/supabase/.temp/
+/test-results/
+/playwright-report/
