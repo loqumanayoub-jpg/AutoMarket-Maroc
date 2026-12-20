@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title data-i18n="seo_home_title">AutoMarket Maroc | Voitures d'occasion</title>
+
+  <meta
+    name="description"
+    content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc."
+  >
+  <link rel="canonical" href="https://automarket-maroc.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_MA">
+  <meta property="og:site_name" content="AutoMarket Maroc">
+  <meta property="og:title" content="AutoMarket Maroc | Voitures d'occasion">
+  <meta property="og:description" content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc.">
+  <meta property="og:url" content="https://automarket-maroc.vercel.app/">
+  <meta property="og:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AutoMarket Maroc | Voitures d'occasion">
+  <meta name="twitter:description" content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc.">
+  <meta name="twitter:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <script id="autoDealerJsonLd" type="application/ld+json"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- ================= HEADER ================= -->
+
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <a href="/" class="brand">
+        <img
+          id="logoImg"
+          src="images/logo/logo.png"
+          alt="AutoMarket Maroc"
+        >
+
+        <div>
+          <strong id="dealerName">AutoMarket Maroc</strong>
+          <span data-i18n="brand_tagline">Votre confiance, notre priorité</span>
+        </div>
+      </a>
+
+      <button
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="Ouvrir le menu"
+      >
+        ☰
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+
+        <a href="#home" data-i18n="nav_home">Accueil</a>
+        <a href="#cars" data-i18n="nav_cars">Voitures</a>
+        <a href="#features" data-i18n="nav_features">Services</a>
+        <a href="#sell" data-i18n="nav_sell">Vendre</a>
+        <a href="#reviews" data-i18n="nav_reviews">Avis</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+
+      </nav>
+      <div class="language-switcher" aria-label="Language">
+        <button type="button" data-language="fr" aria-pressed="true">FR</button>
+        <button type="button" data-language="ar" aria-pressed="false">AR</button>
+      </div>
+
+    </div>
+  </header>
+
+
+  <!-- ================= HERO ================= -->
+
+  <main>
+
+    <section id="home" class="hero">
+
+      <picture class="hero-bg" id="heroBg">
+        <source
+          type="image/webp"
+          srcset="images/hero/hero-800.webp 800w, images/hero/hero-1600.webp 1600w"
+          sizes="100vw"
+        >
+        <img
+          src="images/hero/hero.jpg"
+          alt=""
+          width="1600"
+          height="1067"
+          fetchpriority="high"
+          decoding="async"
+        >
+      </picture>
+
+      <div class="hero-overlay"></div>
+
+      <div class="container hero-content">
+
+        <div class="hero-text">
+
+          <span class="hero-badge" data-i18n="hero_badge">
+            ✓ Véhicules vérifiés au Maroc
+          </span>
+
+          <h1>
+            <span data-i18n="hero_title">Trouvez la voiture</span>
+            <span data-i18n="hero_title_emphasis">qui vous correspond.</span>
+          </h1>
+
+          <p data-i18n="hero_description">
+            Une sélection de voitures d'occasion vérifiées,
+            transparentes et prêtes à prendre la route.
+          </p>
+
+          <div class="hero-buttons">
+
+            <a href="#cars" class="btn btn-primary">
+              <span data-i18n="hero_view_cars">Voir les voitures</span>
+            </a>
+
+            <a
+              id="heroWhatsapp"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-whatsapp"
+            >
+              <span data-i18n="hero_whatsapp">💬 Contacter WhatsApp</span>
+            </a>
+
+          </div>
+
+          <div class="hero-trust">
+
+            <div>
+              <strong>✓</strong>
+              <span data-i18n="trust_inspected">Véhicules inspectés</span>
+            </div>
+
+            <div>
+              <strong>✓</strong>
+              <span data-i18n="trust_prices">Prix transparents</span>
+            </div>
+
+            <div>
+              <strong>✓</strong>
+              <span data-i18n="trust_support">Accompagnement</span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= SEARCH ================= -->
+
+    <section class="search-section container">
+
+      <div class="search-card">
+
+        <div class="search-heading">
+          <span data-i18n="search_eyebrow">RECHERCHE</span>
+
+          <h2 data-i18n="search_title">
+            Trouvez votre prochaine voiture
+          </h2>
+
+          <p data-i18n="search_description">
+            Filtrez notre sélection selon vos besoins.
+          </p>
+        </div>
+
+        <form id="searchForm" class="search-grid">
+
+          <div class="input-group">
+            <label for="brandFilter" data-i18n="label_brand">Marque</label>
+
+            <select id="brandFilter">
+              <option value="" data-i18n="brand_all">Toutes les marques</option>
+            </select>
+          </div>
+
+
+          <div class="input-group">
+            <label for="fuelFilter" data-i18n="label_fuel">Carburant</label>
+
+            <select id="fuelFilter">
+              <option value="" data-i18n="fuel_all">Tous</option>
+              <option value="Diesel" data-i18n="fuel_diesel">Diesel</option>
+              <option value="Essence" data-i18n="fuel_petrol">Essence</option>
+              <option value="Hybride" data-i18n="fuel_hybrid">Hybride</option>
+            </select>
+          </div>
+
+
+          <div class="input-group">
+            <label for="transFilter" data-i18n="label_transmission">Boîte</label>
+
+            <select id="transFilter">
+              <option value="" data-i18n="transmission_all">Toutes</option>
+              <option value="Manuelle" data-i18n="transmission_manual">Manuelle</option>
+              <option value="Automatique" data-i18n="transmission_automatic">Automatique</option>
+            </select>
+          </div>
+
+
+          <div class="input-group">
+            <label for="cityFilter" data-i18n="label_city">Ville</label>
+
+            <select id="cityFilter">
+              <option value="" data-i18n="city_all">Toutes les villes</option>
+            </select>
+          </div>
+
+
+          <div class="input-group">
+            <label for="priceFilter" data-i18n="label_max_price">Prix maximum</label>
+
+            <input
+              id="priceFilter"
+              type="number"
+              min="0"
+              placeholder="150000"
+            >
+          </div>
+
+
+          <div class="search-actions">
+
+            <button
+              id="searchBtn"
+              type="submit"
+              class="btn btn-primary"
+            >
+              <span data-i18n="search_button">🔎 Rechercher</span>
+            </button>
+
+            <button
+              id="resetBtn"
+              type="button"
+              class="btn btn-light"
+            >
+              <span data-i18n="reset_button">Réinitialiser</span>
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= CARS ================= -->
+
+    <section id="cars" class="section container">
+
+      <div class="section-heading">
+
+        <div>
+          <span class="eyebrow" data-i18n="cars_eyebrow">NOTRE SÉLECTION</span>
+
+          <h2 data-i18n="cars_title">Voitures disponibles</h2>
+
+          <p data-i18n="cars_description">
+            Découvrez nos véhicules sélectionnés et inspectés.
+          </p>
+        </div>
+
+        <div id="resultsCount" class="results-count">
+          0 véhicules
+        </div>
+
+      </div>
+
+
+      <div
+        id="carsGrid"
+        class="cars-grid"
+        aria-live="polite"
+      ></div>
+
+      <div class="cars-pagination">
+        <button id="loadMoreCars" class="btn btn-primary" type="button" hidden>
+          <span data-i18n="load_more">Voir plus de voitures</span>
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- ================= FEATURES ================= -->
+
+    <section id="features" class="section container">
+
+      <div class="section-heading centered">
+
+        <span class="eyebrow" data-i18n="features_eyebrow">POURQUOI NOUS</span>
+
+        <h2 data-i18n="features_title">Une expérience automobile différente</h2>
+
+        <p data-i18n="features_description">
+          Nous voulons rendre l'achat d'une voiture simple,
+          transparent et rassurant.
+        </p>
+
+      </div>
+
+
+      <div class="features-grid">
+
+        <article class="feature-card">
+
+          <div class="feature-icon">🛡️</div>
+
+          <h3 data-i18n="feature_inspected_title">Véhicules inspectés</h3>
+
+          <p data-i18n="feature_inspected_text">
+            Chaque véhicule peut être contrôlé avant sa mise en vente.
+          </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+          <div class="feature-icon">💎</div>
+
+          <h3 data-i18n="feature_prices_title">Prix transparents</h3>
+
+          <p data-i18n="feature_prices_text">
+            Des prix affichés clairement, sans frais cachés.
+          </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+          <div class="feature-icon">🚚</div>
+
+          <h3 data-i18n="feature_delivery_title">Livraison au Maroc</h3>
+
+          <p data-i18n="feature_delivery_text">
+            Nous pouvons organiser la livraison dans plusieurs villes.
+          </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+          <div class="feature-icon">🤝</div>
+
+          <h3 data-i18n="feature_support_title">Accompagnement</h3>
+
+          <p data-i18n="feature_support_text">
+            Notre équipe vous accompagne avant et après votre achat.
+          </p>
+
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= SELL ================= -->
+
+    <section id="sell" class="sell-section">
+
+      <div class="container">
+
+        <div class="sell-card">
+
+          <div class="sell-intro">
+
+            <span class="eyebrow" data-i18n="sell_eyebrow">VENDEZ VOTRE VOITURE</span>
+
+            <h2 data-i18n="sell_title">
+              Votre voiture mérite
+              le meilleur prix.
+            </h2>
+
+            <p data-i18n="sell_description">
+              Envoyez-nous les informations de votre véhicule
+              et notre équipe vous contactera.
+            </p>
+
+            <div class="sell-steps-preview">
+
+              <span data-i18n="sell_step_info">01 Informations</span>
+              <span data-i18n="sell_step_condition">02 État</span>
+              <span data-i18n="sell_step_photos">03 Photos</span>
+
+            </div>
+
+          </div>
+
+
+          <form id="sellForm" class="sell-form">
+
+            <!-- STEP 1 -->
+
+            <div class="wizard-step active" data-step="1">
+
+              <div class="wizard-header">
+                <span data-i18n="step_one">Étape 1 / 3</span>
+                <h3 data-i18n="general_info">Informations générales</h3>
+              </div>
+
+
+              <div class="form-grid">
+
+                <div class="input-group">
+                  <label for="sellerName">
+                    <span data-i18n="your_name">Votre nom</span>
+                  </label>
+
+                  <input
+                    id="sellerName"
+                    name="sellerName"
+                    type="text"
+                    required
+                  >
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellerPhone">
+                    <span data-i18n="phone">Téléphone</span>
+                  </label>
+
+                  <input
+                    id="sellerPhone"
+                    name="sellerPhone"
+                    type="tel"
+                    required
+                    placeholder="06XXXXXXXX"
+                  >
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellBrand">
+                    <span data-i18n="label_brand">Marque</span>
+                  </label>
+
+                  <input
+                    id="sellBrand"
+                    name="sellBrand"
+                    type="text"
+                    required
+                  >
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellModel">
+                    <span data-i18n="model">Modèle</span>
+                  </label>
+
+                  <input
+                    id="sellModel"
+                    name="sellModel"
+                    type="text"
+                    required
+                  >
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellYear">
+                    <span data-i18n="year">Année</span>
+                  </label>
+
+                  <input
+                    id="sellYear"
+                    name="sellYear"
+                    type="number"
+                    min="1950"
+                    max="2030"
+                    required
+                    placeholder="2020"
+                  >
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellPrice">
+                    <span data-i18n="desired_price">Prix souhaité (MAD)</span>
+                  </label>
+
+                  <input
+                    id="sellPrice"
+                    name="sellPrice"
+                    type="number"
+                    min="0"
+                    required
+                    placeholder="150000"
+                  >
+                </div>
+
+              </div>
+
+
+              <div class="wizard-actions">
+
+                <button
+                  type="button"
+                  class="btn btn-primary next-step"
+                >
+                  <span data-i18n="continue">Continuer →</span>
+                </button>
+
+              </div>
+
+            </div>
+
+
+            <!-- STEP 2 -->
+
+            <div class="wizard-step" data-step="2">
+
+              <div class="wizard-header">
+                <span data-i18n="step_two">Étape 2 / 3</span>
+                <h3 data-i18n="condition_details">État et caractéristiques</h3>
+              </div>
+
+
+              <div class="form-grid">
+
+                <div class="input-group">
+                  <label for="sellFuel">
+                    <span data-i18n="label_fuel">Carburant</span>
+                  </label>
+
+                  <select id="sellFuel" name="sellFuel">
+                    <option value="Diesel" data-i18n="fuel_diesel">Diesel</option>
+                    <option value="Essence" data-i18n="fuel_petrol">Essence</option>
+                    <option value="Hybride" data-i18n="fuel_hybrid">Hybride</option>
+                  </select>
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellTransmission">
+                    <span data-i18n="label_transmission">Boîte</span>
+                  </label>
+
+                  <select
+                    id="sellTransmission"
+                    name="sellTransmission"
+                  >
+                    <option value="Manuelle" data-i18n="transmission_manual">Manuelle</option>
+                    <option value="Automatique" data-i18n="transmission_automatic">
+                      Automatique
+                    </option>
+                  </select>
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellMileage">
+                    <span data-i18n="mileage">Kilométrage</span>
+                  </label>
+
+                  <input
+                    id="sellMileage"
+                    name="sellMileage"
+                    type="number"
+                    min="0"
+                    required
+                    placeholder="85000"
+                  >
+                </div>
+
+
+                <div class="input-group">
+                  <label for="sellCity">
+                    <span data-i18n="label_city">Ville</span>
+                  </label>
+
+                  <input
+                    id="sellCity"
+                    name="sellCity"
+                    type="text"
+                    required
+                    placeholder="Casablanca"
+                  >
+                </div>
+
+              </div>
+
+
+              <div class="input-group">
+
+                <label for="sellDescription">
+                  <span data-i18n="describe_car">Décrivez votre voiture</span>
+                </label>
+
+                <textarea
+                  id="sellDescription"
+                  name="sellDescription"
+                  rows="5"
+                ></textarea>
+
+              </div>
+
+
+              <div class="wizard-actions">
+
+                <button
+                  type="button"
+                  class="btn btn-light prev-step"
+                >
+                  <span data-i18n="back">← Retour</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-primary next-step"
+                >
+                  <span data-i18n="continue">Continuer →</span>
+                </button>
+
+              </div>
+
+            </div>
+
+
+            <!-- STEP 3 -->
+
+            <div class="wizard-step" data-step="3">
+
+              <div class="wizard-header">
+                <span data-i18n="step_three">Étape 3 / 3</span>
+                <h3 data-i18n="vehicle_photos">Photos du véhicule</h3>
+              </div>
+
+
+              <label class="upload-box" for="sellImages">
+
+                <span class="upload-icon">📸</span>
+
+                <strong data-i18n="upload_photos">Ajoutez les photos de votre voiture</strong>
+
+                <small>
+                  JPG, PNG ou WEBP
+                </small>
+
+                <input
+                  id="sellImages"
+                  name="sellImages"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                >
+
+              </label>
+
+
+              <div
+                id="imagePreview"
+                class="image-preview"
+              ></div>
+
+              <div class="consent-field">
+                <div class="consent-checkbox">
+                  <input id="sellConsent" name="privacyConsent" type="checkbox" required aria-required="true" aria-describedby="sellConsentError">
+                  <label for="sellConsent" data-i18n="sell_consent_label">J’accepte le traitement de mes données pour traiter ma demande de vente.</label>
+                </div>
+                <a href="privacy.html" data-i18n="privacy_link_label">Lire la politique de confidentialité</a>
+                <p id="sellConsentError" class="consent-error" data-i18n="privacy_consent_error" role="alert" hidden>Veuillez accepter le traitement de vos données pour envoyer ce formulaire.</p>
+              </div>
+
+              <div class="wizard-actions">
+
+                <button
+                  type="button"
+                  class="btn btn-light prev-step"
+                >
+                  <span data-i18n="back">← Retour</span>
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn-whatsapp"
+                >
+                  <span data-i18n="send_whatsapp">💬 Envoyer via WhatsApp</span>
+                </button>
+
+              </div>
+
+            </div>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= REVIEWS ================= -->
+
+    <section id="reviews" class="section container">
+
+      <div class="section-heading centered">
+
+        <span class="eyebrow" data-i18n="reviews_eyebrow">AVIS CLIENTS</span>
+
+        <h2 data-i18n="reviews_title">Ce que disent nos clients</h2>
+
+        <p data-i18n="reviews_demo">
+          Témoignages de démonstration pour la présentation du site.
+        </p>
+
+      </div>
+
+
+      <div class="reviews-grid">
+
+        <article class="review-card">
+
+          <div class="stars">★★★★★</div>
+
+          <p data-i18n="review_one">
+            "Très bonne expérience. La voiture correspondait
+            parfaitement aux informations présentées."
+          </p>
+
+          <strong data-i18n="review_demo_client">Client Demo</strong>
+          <span>Casablanca</span>
+
+        </article>
+
+
+        <article class="review-card">
+
+          <div class="stars">★★★★★</div>
+
+          <p data-i18n="review_two">
+            "Une équipe professionnelle et une communication
+            rapide."
+          </p>
+
+          <strong data-i18n="review_demo_client">Client Demo</strong>
+          <span>Rabat</span>
+
+        </article>
+
+
+        <article class="review-card">
+
+          <div class="stars">★★★★★</div>
+
+          <p data-i18n="review_three">
+            "Le processus d'achat était simple et transparent."
+          </p>
+
+          <strong data-i18n="review_demo_client">Client Demo</strong>
+          <span>Marrakech</span>
+
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= FAQ ================= -->
+
+    <section id="faq" class="section faq-section">
+
+      <div class="container">
+
+        <div class="section-heading centered">
+
+          <span class="eyebrow" data-i18n="faq_eyebrow">FAQ</span>
+
+          <h2 data-i18n="faq_title">Questions fréquentes</h2>
+
+        </div>
+
+
+        <div class="faq-list">
+
+          <details>
+            <summary>
+              <span data-i18n="faq_buy_question">Comment acheter une voiture ?</span>
+              <span>+</span>
+            </summary>
+
+            <p data-i18n="faq_buy_answer">
+              Choisissez une voiture, consultez ses informations
+              puis contactez-nous via WhatsApp ou téléphone.
+            </p>
+          </details>
+
+
+          <details>
+            <summary>
+              <span data-i18n="faq_inspection_question">Les voitures sont-elles inspectées ?</span>
+              <span>+</span>
+            </summary>
+
+            <p data-i18n="faq_inspection_answer">
+              Les véhicules présentés comme vérifiés sont inspectés
+              selon le processus de démonstration du site.
+            </p>
+          </details>
+
+
+          <details>
+            <summary>
+              <span data-i18n="faq_warranty_question">Proposez-vous une garantie ?</span>
+              <span>+</span>
+            </summary>
+
+            <p data-i18n="faq_warranty_answer">
+              La garantie dépend du véhicule. Consultez la fiche
+              de chaque voiture pour connaître les conditions.
+            </p>
+          </details>
+
+
+          <details>
+            <summary>
+              <span data-i18n="faq_documents_question">Quels documents sont nécessaires ?</span>
+              <span>+</span>
+            </summary>
+
+            <p data-i18n="faq_documents_answer">
+              Les documents nécessaires dépendent de la transaction.
+              Notre équipe vous accompagne dans les démarches.
+            </p>
+          </details>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================= CONTACT ================= -->
+
+    <section id="contact" class="section container" hidden>
+
+      <div class="section-heading">
+
+        <div>
+          <span class="eyebrow" data-i18n="contact_eyebrow">CONTACT</span>
+          <h2 data-i18n="contact_title">Venez nous rencontrer</h2>
+        </div>
+
+      </div>
+
+
+      <div class="contact-card">
+
+        <div class="contact-info">
+
+          <div class="contact-item" id="addressItem" hidden>
+            <span>📍</span>
+
+            <div>
+              <strong data-i18n="address">Adresse</strong>
+              <p id="addressText"></p>
+            </div>
+          </div>
+
+
+          <div class="contact-item" id="phoneItem" hidden>
+            <span>📞</span>
+
+            <div>
+              <strong data-i18n="phone">Téléphone</strong>
+
+              <p>
+                <a id="phoneText"></a>
+              </p>
+            </div>
+          </div>
+
+
+          <div class="contact-item" id="emailItem" hidden>
+            <span>✉️</span>
+
+            <div>
+              <strong data-i18n="email">Email</strong>
+
+              <p>
+                <a id="emailText"></a>
+              </p>
+            </div>
+          </div>
+
+
+          <a
+            id="contactWhatsapp"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-whatsapp contact-wa"
+            hidden
+          >
+            <span data-i18n="contact_whatsapp">💬 Nous contacter sur WhatsApp</span>
+          </a>
+
+          <form id="contactForm" class="contact-form">
+            <h3 data-i18n="contact_form_title">Envoyez-nous un message</h3>
+            <div class="input-group">
+              <label for="contactName" data-i18n="your_name">Votre nom</label>
+              <input id="contactName" name="name" type="text" maxlength="120" required>
+            </div>
+            <div class="input-group">
+              <label for="contactPhone" data-i18n="phone">Téléphone</label>
+              <input id="contactPhone" name="phone" type="tel" maxlength="40" required>
+            </div>
+            <div class="input-group">
+              <label for="contactEmail" data-i18n="email">Email</label>
+              <input id="contactEmail" name="email" type="email" maxlength="254">
+            </div>
+            <div class="input-group">
+              <label for="contactMessage" data-i18n="contact_message_label">Votre message</label>
+              <textarea id="contactMessage" name="message" rows="4" maxlength="5000" required></textarea>
+            </div>
+            <div class="consent-field">
+              <div class="consent-checkbox">
+                <input id="contactConsent" name="privacyConsent" type="checkbox" required aria-required="true" aria-describedby="contactConsentError">
+                <label for="contactConsent" data-i18n="contact_consent_label">J’accepte le traitement de mes données pour répondre à mon message.</label>
+              </div>
+              <a href="privacy.html" data-i18n="privacy_link_label">Lire la politique de confidentialité</a>
+              <p id="contactConsentError" class="consent-error" data-i18n="privacy_consent_error" role="alert" hidden>Veuillez accepter le traitement de vos données pour envoyer ce formulaire.</p>
+            </div>
+            <p id="contactFormStatus" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary" data-i18n="contact_submit">Envoyer</button>
+          </form>
+
+        </div>
+
+
+        <div class="map-box" id="mapBox" hidden>
+
+          <iframe
+            id="mapEmbed"
+            title="AutoMarket Maroc - Maroc"
+            loading="lazy"
+            allowfullscreen
+          ></iframe>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ================= FOOTER ================= -->
+
+  <footer class="site-footer">
+
+    <div class="container footer-grid">
+
+      <div>
+
+        <div class="footer-brand">
+          <img
+            src="images/logo/logo.png"
+            alt="AutoMarket Maroc"
+          >
+
+          <strong>AutoMarket Maroc</strong>
+        </div>
+
+        <p data-i18n="footer_intro">
+          Votre partenaire pour acheter et vendre
+          des voitures d'occasion au Maroc.
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <h3 data-i18n="footer_navigation">Navigation</h3>
+
+        <a href="#home" data-i18n="nav_home">Accueil</a>
+        <a href="#cars" data-i18n="nav_cars">Voitures</a>
+        <a href="#sell" data-i18n="nav_sell">Vendre</a>
+        <a href="#reviews" data-i18n="nav_reviews">Avis</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="privacy.html" data-i18n="privacy_link_label">Confidentialité</a>
+
+      </div>
+
+
+      <div id="footerSocialGroup" hidden>
+
+        <h3 data-i18n="footer_social">Réseaux</h3>
+
+        <a id="facebookLink" target="_blank" rel="noopener" hidden>
+          Facebook
+        </a>
+
+        <a id="instagramLink" target="_blank" rel="noopener" hidden>
+          Instagram
+        </a>
+
+        <a id="footerWhatsapp" target="_blank" rel="noopener" hidden>
+          WhatsApp
+        </a>
+
+      </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+
+      <p>
+        © <span id="year"></span>
+        AutoMarket Maroc.
+        <span data-i18n="footer_rights">Tous droits réservés.</span>
+      </p>
+
+    </div>
+
+  </footer>
+
+
+  <!-- FLOATING WHATSAPP -->
+
+  <a
+    id="floatingWhatsapp"
+    target="_blank"
+    rel="noopener"
+    class="floating-whatsapp"
+    aria-label="Contacter AutoMarket Maroc sur WhatsApp"
+    hidden
+  >
+    💬
+  </a>
+
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>

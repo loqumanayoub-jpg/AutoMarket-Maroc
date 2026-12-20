@@ -1,195 +1,1572 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة السيارات — AutoMarket Maroc</title>
-    <link rel="stylesheet" href="css/dashboard.css">
-    <style>
-        /* Simple modal backdrop and content */
-        .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 1000; }
-        .modal::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.45); }
-        .modal .modal-content { position: relative; background: #fff; padding: 1rem 1.25rem; max-width: 720px; width: 95%; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); direction: rtl; }
-        .modal .modal-content h3 { margin-top: 0; }
-        .modal .form-row { margin-bottom: 0.6rem; }
-        .modal .form-row label { display:block; margin-bottom: 0.25rem; font-size:0.95rem; }
-        .modal .form-actions { margin-top: 0.75rem; display:flex; gap:0.5rem; justify-content:flex-end; }
 
-        /* Toasts */
-        #toastContainer { position: fixed; top: 1rem; left: 1rem; z-index: 1100; display:flex; flex-direction:column; gap:0.5rem; }
-        .toast { min-width: 200px; max-width:360px; padding: 0.6rem 0.9rem; border-radius:6px; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,0.2); opacity:0; transform:translateY(-6px); transition:opacity 220ms ease, transform 220ms ease; }
-        .toast.show { opacity:1; transform:translateY(0); }
-        .toast.success { background:#28a745; }
-        .toast.error { background:#dc3545; }
-        .toast.info { background:#17a2b8; }
+    <link rel="stylesheet" href="../frontend/css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <style>
+        /* =========================================================
+           CARS PAGE
+        ========================================================= */
+
+.cars-management-panel {
+    background: #211c19 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    overflow: hidden;
+}
+
+/* =========================================================
+   SEARCH / FILTERS
+========================================================= */
+
+.cars-controls {
+    width: 100%;
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr))
+        repeat(3, minmax(150px, 0.75fr))
+        auto;
+    gap: 10px;
+    width: 100%;
+    padding: 14px;
+    background: #2b211c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+.search-form input,
+.search-form select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    outline: none;
+    background: #191614 !important;
+    color: #ffffff !important;
+    font-size: 0.82rem;
+    box-sizing: border-box;
+    transition:
+        border-color 180ms ease,
+        background 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.search-form input::placeholder {
+    color: #b7aaa0 !important;
+}
+
+.search-form input:focus,
+.search-form select:focus {
+    border-color: rgba(166, 110, 78, 0.65);
+    box-shadow:
+        0 0 0 3px rgba(166, 110, 78, 0.10);
+    background: #211c19 !important;
+}
+
+.search-form select {
+    appearance: auto;
+    cursor: pointer;
+}
+
+.search-form select option {
+    background: #211c19;
+    color: #ffffff;
+}
+
+.search-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.search-actions .btn {
+    height: 44px;
+    min-width: 74px;
+    padding: 0 12px;
+}
+
+/* =========================================================
+   TABLE WRAPPER
+========================================================= */
+
+.cars-table-wrapper {
+    width: 100%;
+    margin-top: 14px;
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    background: #211c19;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.data-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    background: #211c19 !important;
+    color: #ffffff !important;
+}
+
+.data-table thead {
+    background: #2b211c !important;
+}
+
+.data-table thead tr {
+    background: #2b211c !important;
+}
+
+.data-table th {
+    padding: 13px 12px;
+    background: #2b211c !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.data-table tbody {
+    background: #211c19 !important;
+}
+
+.data-table tbody tr {
+    background: #211c19 !important;
+    transition:
+        background 180ms ease;
+}
+
+.data-table tbody tr:hover {
+    background: #30231c !important;
+}
+
+.data-table td {
+    padding: 12px;
+    background: transparent !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    text-align: right;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.data-table td strong {
+    color: #ffffff !important;
+}
+
+.data-table td img {
+    display: block;
+    width: 82px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #191614;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.data-table td a {
+    color: #ffffff;
+}
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.data-table .status-chip {
+    color: #ffffff !important;
+}
+
+.data-table .status-chip.available {
+    background: rgba(127, 170, 120, 0.16);
+    color: #b9dda9 !important;
+}
+
+.data-table .status-chip.reserved {
+    background: rgba(140, 169, 216, 0.16);
+    color: #b8ccf0 !important;
+}
+
+.data-table .status-chip.sold {
+    background: rgba(208, 154, 88, 0.16);
+    color: #f0c27d !important;
+}
+
+/* =========================================================
+   TABLE BUTTONS
+========================================================= */
+
+.data-table .table-action,
+.data-table button {
+    color: #ffffff !important;
+    background: #2b211c !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.70rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+}
+
+.data-table .table-action:hover,
+.data-table button:hover {
+    background: #3a2a22 !important;
+    border-color: rgba(166, 110, 78, 0.40) !important;
+}
+
+.data-table .delete-btn,
+.data-table button.danger {
+    background: rgba(223, 116, 109, 0.08) !important;
+    color: #ffaaa4 !important;
+    border-color: rgba(223, 116, 109, 0.20) !important;
+}
+
+.data-table .delete-btn:hover,
+.data-table button.danger:hover {
+    background: rgba(223, 116, 109, 0.14) !important;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+}
+
+.modal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.68);
+}
+
+.modal .modal-content {
+    position: relative;
+    width: min(100%, 820px);
+    max-width: 820px;
+    max-height: min(92vh, 760px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 1.05rem 1.15rem 0;
+    border-radius: 16px;
+    background: #211c19 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.45);
+    direction: rtl;
+    box-sizing: border-box;
+}
+
+.modal .modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 0.8rem;
+    color: #ffffff !important;
+}
+
+.modal .modal-content p {
+    color: #c8b8ad !important;
+}
+
+.modal .modal-content > form,
+.modal .modal-content > div {
+    overflow-y: auto;
+    flex: 1;
+    max-height: calc(92vh - 120px);
+    padding-bottom: 1rem;
+}
+
+.modal .form-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    align-items: start;
+}
+
+.modal .form-row {
+    margin-bottom: 0.15rem;
+}
+
+.modal .form-row label {
+    display: block;
+    margin-bottom: 0.28rem;
+    color: #ffffff !important;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.modal .form-row input,
+.modal .form-row textarea,
+.modal .form-row select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    background: #191614 !important;
+    color: #ffffff !important;
+    font: inherit;
+    outline: none;
+}
+
+.modal .form-row input::placeholder,
+.modal .form-row textarea::placeholder {
+    color: #9f9187 !important;
+}
+
+.modal .form-row input:focus,
+.modal .form-row textarea:focus,
+.modal .form-row select:focus {
+    border-color: rgba(166, 110, 78, 0.65);
+    box-shadow:
+        0 0 0 3px rgba(166, 110, 78, 0.10);
+}
+
+.modal .form-row select option {
+    background: #211c19;
+    color: #ffffff;
+}
+
+.modal .form-row textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.modal .form-actions {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.modal .alert {
+    margin-top: 0.75rem;
+}
+
+.modal .modal-footer {
+    grid-column: 1 / -1;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    padding: 0.8rem 0 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #211c19;
+    z-index: 2;
+}
+
+/* =========================================================
+   DELETE MODAL
+========================================================= */
+
+#deleteConfirmText {
+    color: #c8b8ad !important;
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+#toastContainer {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.toast {
+    min-width: 200px;
+    max-width: 360px;
+    padding: 0.7rem 0.9rem;
+    border-radius: 9px;
+    color: #fff;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+        opacity 220ms ease,
+        transform 220ms ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.success {
+    background: #567455;
+}
+
+.toast.error {
+    background: #9e504b;
+}
+
+.toast.info {
+    background: #536b89;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+    .search-form {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .search-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-actions {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    .search-actions .btn {
+        flex: 1;
+    }
+
+    .modal .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal .modal-content {
+        width: 100%;
+        max-height: 92vh;
+    }
+
+    .modal .modal-content > form,
+    .modal .modal-content > div {
+        max-height: calc(92vh - 90px);
+    }
+}
+
+@media (max-width: 560px) {
+    .cars-management-panel {
+        padding: 12px !important;
+    }
+
+    .data-table {
+        min-width: 700px;
+    }
+
+    .modal {
+        padding: 10px;
+    }
+
+    .modal .modal-content {
+        border-radius: 14px;
+    }
+}
+
+/* Final cars-page theme and responsive controls */
+.cars-management-panel {
+    background: #111c2e !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.search-form {
+    background: #152238 !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.search-form input,
+.search-form select {
+    background: #0f172a !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.data-table,
+.data-table tbody,
+.data-table tbody tr,
+.cars-table-wrapper {
+    background: #111c2e !important;
+}
+
+.data-table thead,
+.data-table thead tr,
+.data-table th {
+    background: #152238 !important;
+}
+
+.data-table th,
+.data-table td {
+    border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+.data-table .status-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 5px 10px;
+    border: 1px solid rgba(198, 161, 91, 0.24);
+    border-radius: 999px;
+    background: rgba(198, 161, 91, 0.12);
+    color: #e8c77e !important;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.data-table .status-chip.available {
+    background: rgba(134, 181, 138, 0.13);
+    border-color: rgba(134, 181, 138, 0.28);
+    color: #b8dfbc !important;
+}
+
+.data-table .status-chip.sold {
+    background: rgba(228, 134, 126, 0.13);
+    border-color: rgba(228, 134, 126, 0.28);
+    color: #f0b0aa !important;
+}
+
+.data-table .status-chip.reserved {
+    background: rgba(198, 161, 91, 0.13);
+    color: #e8c77e !important;
+}
+
+.data-table button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.data-table button svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 1100px) {
+    .search-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-actions {
+        grid-column: auto;
+        flex-direction: column;
+    }
+
+    .search-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Phase 2A shared light operations theme */
+.cars-management-panel {
+    background: var(--dashboard-surface) !important;
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+}
+
+.search-form {
+    padding: 12px;
+    background: var(--dashboard-panel) !important;
+    border-color: var(--dashboard-border) !important;
+    border-radius: 6px;
+}
+
+.search-form input,
+.search-form select {
+    background: var(--dashboard-surface) !important;
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+    border-radius: 5px;
+}
+
+.search-form input::placeholder {
+    color: var(--dashboard-subtle) !important;
+}
+
+.search-form input:focus,
+.search-form select:focus {
+    border-color: var(--dashboard-accent) !important;
+    box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.1) !important;
+    background: var(--dashboard-surface) !important;
+}
+
+.search-form select option {
+    background: var(--dashboard-surface);
+    color: var(--dashboard-text);
+}
+
+.cars-table-wrapper,
+.data-table,
+.data-table tbody,
+.data-table tbody tr {
+    background: var(--dashboard-surface) !important;
+}
+
+.cars-table-wrapper {
+    border-color: var(--dashboard-border) !important;
+    border-radius: 6px;
+}
+
+.data-table thead,
+.data-table thead tr,
+.data-table th {
+    background: var(--dashboard-panel) !important;
+}
+
+.data-table th,
+.data-table td {
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+}
+
+.data-table td strong,
+.data-table td a {
+    color: var(--dashboard-text) !important;
+}
+
+.data-table tbody tr:hover {
+    background: var(--dashboard-panel-2) !important;
+}
+
+.data-table .status-chip {
+    min-width: 68px;
+    border: 0;
+    border-radius: 4px;
+    font-size: 0.64rem;
+}
+
+.data-table .status-chip.available {
+    background: #ecfdf3;
+    color: #166534 !important;
+}
+
+.data-table .status-chip.reserved {
+    background: #f3f4f6;
+    color: #374151 !important;
+}
+
+.data-table .status-chip.sold {
+    background: #fef2f2;
+    color: var(--dashboard-accent) !important;
+}
+
+.data-table .table-action,
+.data-table button {
+    color: var(--dashboard-text) !important;
+    background: var(--dashboard-surface) !important;
+    border-color: var(--dashboard-border) !important;
+    border-radius: 4px;
+}
+
+.data-table .table-action:hover,
+.data-table button:hover {
+    background: var(--dashboard-panel-2) !important;
+    border-color: var(--dashboard-accent) !important;
+}
+
+.data-table .delete-btn,
+.data-table button.danger {
+    background: #fef2f2 !important;
+    color: var(--dashboard-danger) !important;
+    border-color: #fecaca !important;
+}
+
+.modal .modal-content {
+    border-radius: 8px;
+    background: var(--dashboard-surface) !important;
+    color: var(--dashboard-text) !important;
+    border-color: var(--dashboard-border);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal .modal-content h3,
+.modal .form-row label {
+    color: var(--dashboard-text) !important;
+}
+
+.modal .modal-content p {
+    color: var(--dashboard-muted) !important;
+}
+
+.modal .form-row input,
+.modal .form-row textarea,
+.modal .form-row select {
+    background: var(--dashboard-surface) !important;
+    color: var(--dashboard-text) !important;
+    border-color: var(--dashboard-border);
+    border-radius: 5px;
+}
+
+.modal .form-row input:focus,
+.modal .form-row textarea:focus,
+.modal .form-row select:focus {
+    border-color: var(--dashboard-accent);
+    box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.1);
+}
+
+.modal .modal-footer {
+    background: var(--dashboard-surface);
+    border-color: var(--dashboard-border);
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .cars-management-panel {
+        padding: 12px !important;
+    }
+}
     </style>
 </head>
-<body>
-    <div class="dashboard-layout">
-        <!-- Sidebar and Content Header -->
-        <main class="main-content">
-            <header class="content-header">
-                <h1>إدارة السيارات</h1>
-                <div class="header-actions">
-                    <span id="userEmail"></span>
-                    <button id="refreshBtn" class="btn btn-sm btn-primary">تحديث</button>
-                    <button onclick="logout()" class="btn btn-sm btn-outline">خروج</button>
+
+<body class="dashboard-app">
+
+    <div class="dashboard-shell">
+
+        <!-- =====================================================
+             SIDEBAR
+        ====================================================== -->
+
+        <aside class="sidebar-panel">
+
+            <div>
+
+                <div class="brand-lockup">
+                    <img
+                        src="../frontend/images/logo/logo.png"
+                        alt="AutoMarket Maroc Logo"
+                    >
+
+                    <div>
+                        <strong>AutoMarket Maroc</strong>
+                        <span>Gestion automobile</span>
+                    </div>
                 </div>
+
+                <nav
+                    class="sidebar-nav"
+                    aria-label="Sidebar navigation"
+                >
+
+                    <a
+                        href="dashboard.html"
+                        class="nav-item"
+                    >
+                        <span class="nav-icon">
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5" />
+                            </svg>
+                        </span>
+
+                        <span>لوحة التحكم</span>
+                    </a>
+
+                    <a
+                        href="cars.html"
+                        class="nav-item active"
+                    >
+                        <span class="nav-icon">
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 14.5h18M5 14.5l1.5-5h11L19 14.5M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+                            </svg>
+                        </span>
+
+                        <span>السيارات</span>
+                    </a>
+
+                    <a
+                        href="messages.html"
+                        class="nav-item"
+                    >
+                        <span class="nav-icon">
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v7A2.5 2.5 0 0 1 17.5 17H10l-6 4v-4.5A2.5 2.5 0 0 1 4 14.5v-7Z" />
+                            </svg>
+                        </span>
+
+                        <span>الرسائل</span>
+                    </a>
+
+                    <a
+                        href="settings.html"
+                        class="nav-item"
+                    >
+                        <span class="nav-icon">
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 3.5v2m0 13v2m8.5-8.5h-2M5.5 12h-2m14.1 7.1-1.4-1.4M8.8 8.8 7.4 7.4m9.2 0-1.4 1.4M8.8 15.2l-1.4 1.4M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" />
+                            </svg>
+                        </span>
+
+                        <span>الإعدادات</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-footer">
+
+                <button
+                    id="logoutBtn"
+                    type="button"
+                    class="btn btn-logout"
+                >
+                    تسجيل الخروج
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- =====================================================
+             MAIN
+        ====================================================== -->
+
+        <div class="dashboard-main">
+
+            <!-- =================================================
+                 TOPBAR
+            ================================================== -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <div class="topbar-title">
+                        إدارة السيارات
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button
+                        id="notificationButton"
+                        type="button"
+                        class="icon-button"
+                        aria-label="Notifications"
+                        aria-expanded="false"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+                        </svg>
+
+                        <span class="icon-badge">
+                            3
+                        </span>
+                    </button>
+
+                    <div
+                        class="lang-switcher"
+                        aria-label="Language selector"
+                    >
+                        <button
+                            type="button"
+                            class="lang-option active"
+                            data-lang="ar"
+                        >
+                            AR
+                        </button>
+
+                        <button
+                            type="button"
+                            class="lang-option"
+                            data-lang="fr"
+                        >
+                            FR
+                        </button>
+
+                        <button
+                            type="button"
+                            class="lang-option"
+                            data-lang="en"
+                        >
+                            EN
+                        </button>
+                    </div>
+
+                    <div
+                        id="profileTrigger"
+                        class="admin-pill"
+                        role="button"
+                        tabindex="0"
+                        aria-expanded="false"
+                        aria-haspopup="menu"
+                    >
+
+                        <div class="admin-avatar">
+                            AM
+                        </div>
+
+                        <div>
+                            <strong>Admin</strong>
+                            <small>Operations</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
             </header>
 
-            <section class="cars-controls">
-                <form id="searchForm" class="search-form">
-                    <input type="text" id="searchBrand" placeholder="بحث بالعلامة" />
-                    <input type="text" id="searchModel" placeholder="بحث بالنوع" />
-                    <input type="text" id="searchCity" placeholder="بحث بالمدينة" />
+            <div
+                id="notificationPanel"
+                class="notification-panel hidden"
+                aria-live="polite"
+            >
+                <div class="panel-header compact">
+                    <div>
+                        <p class="eyebrow">Notifications</p>
+                        <h3>الإشعارات</h3>
+                    </div>
 
-                    <select id="filterStatus">
-                        <option value="">حالة - الكل</option>
-                        <option value="available">Available</option>
-                        <option value="sold">Sold</option>
-                        <option value="unlisted">Unlisted</option>
-                    </select>
-
-                    <select id="filterFuel">
-                        <option value="">وقود - الكل</option>
-                        <option value="Diesel">Diesel</option>
-                        <option value="Petrol">Petrol</option>
-                        <option value="Electric">Electric</option>
-                        <option value="Hybrid">Hybrid</option>
-                    </select>
-
-                    <select id="filterTransmission">
-                        <option value="">نقل - الكل</option>
-                        <option value="Manual">Manual</option>
-                        <option value="Automatic">Automatic</option>
-                    </select>
-
-                    <button id="searchBtn" class="btn btn-sm btn-primary">بحث</button>
-                    <button id="clearBtn" class="btn btn-sm" type="button">مسح</button>
-                </form>
-            </section>
-
-            <div class="cars-actions">
-                <button id="addCarBtn" class="btn btn-primary">إضافة سيارة</button>
-            </div>
-
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>الصورة</th>
-                        <th>العلامة والنوع</th>
-                        <th>السنة</th>
-                        <th>الثمن</th>
-                        <th>الحالة</th>
-                        <th>الإجراءات</th>
-                    </tr>
-                </thead>
-                <tbody id="carsTableBody">
-                    <!-- Cars rendered here -->
-                </tbody>
-            </table>
-
-            <!-- Add Car Modal -->
-            <div id="addCarModal" class="modal" style="display:none;">
-                <div class="modal-content">
-                    <h3 id="addCarTitle">إضافة سيارة جديدة</h3>
-                    <form id="addCarForm">
-                        <div class="form-row">
-                            <label>العلامة (brand) *</label>
-                            <input type="text" id="fieldBrand" required />
-                        </div>
-                        <div class="form-row">
-                            <label>النموذج (model) *</label>
-                            <input type="text" id="fieldModel" required />
-                        </div>
-                        <div class="form-row">
-                            <label>السنة (year) *</label>
-                            <input type="number" id="fieldYear" required />
-                        </div>
-                        <div class="form-row">
-                            <label>الثمن (price) *</label>
-                            <input type="number" id="fieldPrice" step="0.01" required />
-                        </div>
-                        <div class="form-row">
-                            <label>المسافة (mileage)</label>
-                            <input type="number" id="fieldMileage" />
-                        </div>
-                        <div class="form-row">
-                            <label>الوقود (fuel) *</label>
-                            <input type="text" id="fieldFuel" required />
-                        </div>
-                        <div class="form-row">
-                            <label>نقل الحركة (transmission) *</label>
-                            <input type="text" id="fieldTransmission" required />
-                        </div>
-                        <div class="form-row">
-                            <label>المدينة (city) *</label>
-                            <input type="text" id="fieldCity" required />
-                        </div>
-                        <div class="form-row">
-                            <label>قوة الحصان (horsepower)</label>
-                            <input type="number" id="fieldHorsepower" />
-                        </div>
-                        <div class="form-row">
-                            <label>الأبواب (doors)</label>
-                            <input type="number" id="fieldDoors" />
-                        </div>
-                        <div class="form-row">
-                            <label>التأمين (vignette)</label>
-                            <input type="number" id="fieldVignette" step="0.01" />
-                        </div>
-                        <div class="form-row">
-                            <label>الوصف</label>
-                            <textarea id="fieldDescription"></textarea>
-                        </div>
-                        <div class="form-row">
-                            <label>حالة (status)</label>
-                            <select id="fieldStatus">
-                                <option value="available">available</option>
-                                <option value="sold">sold</option>
-                                <option value="unlisted">unlisted</option>
-                            </select>
-                        </div>
-                        <div class="form-row">
-                            <label>inspection_status</label>
-                            <select id="fieldInspection">
-                                <option value="pending">pending</option>
-                                <option value="verified">verified</option>
-                                <option value="rejected">rejected</option>
-                            </select>
-                        </div>
-                        <div class="form-row">
-                            <label>guarantee_months</label>
-                            <input type="number" id="fieldGuarantee" />
-                        </div>
-
-                        <div class="form-row">
-                            <label>الصورة الرئيسية (main_image)</label>
-                            <input type="file" id="fieldMainImage" accept="image/*" />
-                        </div>
-                        <div class="form-row">
-                            <label>معرض الصور (gallery) - يمكنك اختيار عدة صور</label>
-                            <input type="file" id="fieldGallery" accept="image/*" multiple />
-                        </div>
-
-                        <div id="addCarError" class="alert alert-danger" style="display:none;"></div>
-
-                        <div class="form-actions">
-                            <button type="submit" id="addCarSubmit" class="btn btn-primary">حفظ</button>
-                            <button type="button" id="addCarCancel" class="btn">إلغاء</button>
-                        </div>
-                    </form>
+                    <button type="button" class="btn btn-ghost" id="markNotificationsRead">
+                        تحديد كمقروء
+                    </button>
                 </div>
+
+                <div id="notificationList" class="notification-list"></div>
             </div>
-        </main>
+
+            <div
+                id="profileMenu"
+                class="profile-menu hidden"
+                role="menu"
+                aria-label="Profile menu"
+            >
+                <button type="button" class="profile-menu-item" data-action="profile">Profile</button>
+                <button type="button" class="profile-menu-item" data-action="settings">Settings</button>
+                <button type="button" class="profile-menu-item" data-action="language">Language</button>
+                <button type="button" class="profile-menu-item" data-action="appearance">Appearance</button>
+                <button type="button" class="profile-menu-item danger" data-action="logout">Logout</button>
+            </div>
+
+            <!-- =================================================
+                 CONTENT
+            ================================================== -->
+
+            <main class="dashboard-content">
+
+                <!-- PAGE HEADER -->
+
+                <section class="page-head">
+
+                    <div>
+
+                        <p class="eyebrow">
+                            Cars
+                        </p>
+
+                        <h1>
+                            إدارة السيارات
+                        </h1>
+
+                        <p class="muted">
+                            عرض وإدارة السيارات المسجلة.
+                        </p>
+
+                    </div>
+
+                    <div class="actions-row">
+
+                        <button
+                            id="addCarBtn"
+                            type="button"
+                            class="btn btn-primary"
+                        >
+                            إضافة سيارة
+                        </button>
+
+                        <button
+                            id="refreshBtn"
+                            type="button"
+                            class="btn btn-light"
+                        >
+                            تحديث
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- =================================================
+                     CARS MANAGEMENT PANEL
+                ================================================== -->
+
+                <section class="panel-card cars-management-panel">
+
+                    <!-- Search & Filters -->
+
+                    <div class="cars-controls">
+
+                        <form
+                            id="searchForm"
+                            class="search-form"
+                        >
+
+                            <input
+                                type="text"
+                                id="searchBrand"
+                                placeholder="بحث بالعلامة"
+                            >
+
+                            <input
+                                type="text"
+                                id="searchModel"
+                                placeholder="بحث بالنوع"
+                            >
+
+                            <input
+                                type="text"
+                                id="searchCity"
+                                placeholder="بحث بالمدينة"
+                            >
+
+                            <select id="filterStatus">
+                                <option value="">
+                                    حالة - الكل
+                                </option>
+
+                                <option value="available">
+                                    متاحة
+                                </option>
+
+                                <option value="sold">
+                                    مباعة
+                                </option>
+
+                                <option value="reserved">
+                                    محجوزة
+                                </option>
+                            </select>
+
+                            <select id="filterFuel">
+                                <option value="">
+                                    وقود - الكل
+                                </option>
+                            </select>
+
+                            <select id="filterTransmission">
+                                <option value="">
+                                    نقل - الكل
+                                </option>
+
+                                <option value="Manual">
+                                    Manual
+                                </option>
+
+                                <option value="Automatic">
+                                    Automatic
+                                </option>
+                            </select>
+
+                            <div class="search-actions">
+
+                                <button
+                                    id="searchBtn"
+                                    type="submit"
+                                    class="btn btn-primary"
+                                >
+                                    بحث
+                                </button>
+
+                                <button
+                                    id="clearBtn"
+                                    type="button"
+                                    class="btn btn-light"
+                                >
+                                    إعادة تعيين
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                    <!-- Cars Table -->
+
+                    <div class="cars-table-wrapper">
+
+                        <table class="data-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>الصورة</th>
+                                    <th>العلامة والنوع</th>
+                                    <th>السنة</th>
+                                    <th>الثمن</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="carsTableBody">
+                                <!-- Cars rendered here -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- =================================================
+                     DELETE CONFIRMATION MODAL
+                ================================================== -->
+
+                <div
+                    id="deleteConfirmModal"
+                    class="modal"
+                    style="display:none;"
+                >
+
+                    <div class="modal-content">
+
+                        <h3 id="deleteConfirmTitle">
+                            هل أنت متأكد؟
+                        </h3>
+
+                        <p id="deleteConfirmText">
+                            هذا الإجراء سيحذف السيارة نهائياً.
+                        </p>
+
+                        <div
+                            style="
+                                display:flex;
+                                gap:0.5rem;
+                                justify-content:flex-end;
+                                margin-top:0.75rem;
+                            "
+                        >
+
+                            <button
+                                id="confirmDeleteBtn"
+                                type="button"
+                                class="btn btn-danger"
+                            >
+                                حذف
+                            </button>
+
+                            <button
+                                id="cancelDeleteBtn"
+                                type="button"
+                                class="btn btn-light"
+                            >
+                                إلغاء
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- =================================================
+                     ADD CAR MODAL
+                ================================================== -->
+
+                <div
+                    id="addCarModal"
+                    class="modal"
+                    style="display:none;"
+                >
+
+                    <div class="modal-content">
+
+                        <h3 id="addCarTitle">
+                            إضافة سيارة جديدة
+                        </h3>
+
+                        <form id="addCarForm">
+
+                            <div class="form-grid">
+
+                                <div class="form-row">
+                                    <label for="fieldBrand">
+                                        العلامة *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="fieldBrand"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldModel">
+                                        النموذج *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="fieldModel"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldYear">
+                                        السنة *
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldYear"
+                                        min="1886"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldPrice">
+                                        الثمن *
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldPrice"
+                                        min="0"
+                                        max="100000000"
+                                        step="0.01"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldMileage">
+                                        المسافة
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldMileage"
+                                        min="0"
+                                        max="2000000"
+                                        step="1"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldFuel">
+                                        نوع الوقود *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="fieldFuel"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldTransmission">
+                                        نقل الحركة *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="fieldTransmission"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldCity">
+                                        المدينة *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="fieldCity"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldHorsepower">
+                                        قوة الحصان
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldHorsepower"
+                                        min="0"
+                                        max="2000"
+                                        step="1"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldDoors">
+                                        عدد الأبواب
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldDoors"
+                                        min="1"
+                                        max="10"
+                                        step="1"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldVignette">
+                                        التأمين (Vignette)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldVignette"
+                                        min="0"
+                                        step="0.01"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldDescription">
+                                        الوصف
+                                    </label>
+
+                                    <textarea
+                                        id="fieldDescription"
+                                    ></textarea>
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldStatus">
+                                        الحالة
+                                    </label>
+
+                                    <select id="fieldStatus">
+
+                                        <option value="available">
+                                            متاحة
+                                        </option>
+
+                                        <option value="reserved">
+                                            محجوزة
+                                        </option>
+
+                                        <option value="sold">
+                                            مباعة
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldInspection">
+                                        حالة الفحص
+                                    </label>
+
+                                    <select id="fieldInspection">
+
+                                        <option value="pending">
+                                            قيد الانتظار
+                                        </option>
+
+                                        <option value="verified">
+                                            مُثبتة
+                                        </option>
+
+                                        <option value="rejected">
+                                            مرفوضة
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldGuarantee">
+                                        شهور الضمان
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="fieldGuarantee"
+                                        min="0"
+                                        max="120"
+                                        step="1"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldMainImage">
+                                        الصورة الرئيسية
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        id="fieldMainImage"
+                                        accept="image/jpeg,image/png,image/webp"
+                                    >
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="fieldGallery">
+                                        معرض الصور
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        id="fieldGallery"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        multiple
+                                    >
+                                </div>
+
+                                <div class="form-row upload-progress-container" id="uploadProgressContainer" hidden>
+                                    <label for="uploadProgress">تقدم رفع الصور</label>
+                                    <progress id="uploadProgress" max="100" value="0"></progress>
+                                    <span id="uploadProgressLabel" role="status" aria-live="polite"></span>
+                                </div>
+
+                                <div
+                                    id="addCarError"
+                                    class="alert alert-danger"
+                                    style="display:none;"
+                                ></div>
+
+                                <div class="modal-footer">
+
+                                    <button
+                                        type="submit"
+                                        id="addCarSubmit"
+                                        class="btn btn-primary"
+                                    >
+                                        حفظ
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        id="addCarCancel"
+                                        class="btn btn-light"
+                                    >
+                                        إلغاء
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- Toast -->
+
+                <div
+                    id="toastContainer"
+                    aria-live="polite"
+                    aria-atomic="true"
+                ></div>
+
+            </main>
+
+        </div>
+
     </div>
 
-    <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+    <!-- =========================================================
+         SCRIPTS
+    ========================================================== -->
 
-    <!-- Scripts Order -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../🌐 Frontend/js/supabase.js"></script>
+    <script src="../frontend/js/supabase.js"></script>
+    <script src="js/utils.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/dashboard-shell.js"></script>
     <script src="js/cars.js"></script>
+
 </body>
 </html>

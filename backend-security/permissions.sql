@@ -1,0 +1,2 @@
+-- Database_migrations/ is the single source of truth for database schema and policies.
+-- The old schema was removed from this file because it was outdated.

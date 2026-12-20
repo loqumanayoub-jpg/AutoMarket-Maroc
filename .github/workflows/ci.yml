@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, ai-team]
+  pull_request:
+    branches: [main, ai-team]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -name '*.js' -print0)
+
+      - name: Validate JSON
+        run: |
+          node -e "for (const file of ['frontend/js/i18n/fr.json', 'frontend/js/i18n/ar.json', 'vercel.json']) JSON.parse(require('node:fs').readFileSync(file, 'utf8'));"
+
+      - name: Scan tracked frontend files for secrets
+        run: |
+          node <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const fs = require('node:fs');
+
+          const files = execFileSync('git', ['ls-files', '-z', '--', 'frontend', 'dashboard', 'scripts'], {
+            encoding: 'utf8'
+          }).split('\0').filter(Boolean);
+          const jwtPattern = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/;
+          const jwtPatternGlobal = new RegExp(jwtPattern.source, 'g');
+          const allowedAnonKeyFields = new Map([
+            ['frontend/js/config.js', 'supabaseAnonKey'],
+            ['dashboard/js/supabase.js', 'SUPABASE_ANON_KEY']
+          ]);
+          const findings = [];
+
+          for (const file of files) {
+            const bytes = fs.readFileSync(file);
+            if (bytes.includes(0)) continue;
+            const content = bytes.toString('utf8');
+
+            if (/service_role/i.test(content)) {
+              findings.push(file);
+              continue;
+            }
+
+            const anonKeyField = allowedAnonKeyFields.get(file);
+            const scanContent = anonKeyField
+              ? content.split(/\r?\n/).map((line) => line.includes(anonKeyField)
+                ? line.replace(jwtPatternGlobal, '<public-anon-key>')
+                : line).join('\n')
+              : content;
+
+            if (jwtPattern.test(scanContent)) findings.push(file);
+          }
+
+          if (findings.length) {
+            console.error('Forbidden credential marker found in tracked frontend files:');
+            for (const file of findings) console.error(`- ${file}`);
+            process.exitCode = 1;
+          } else {
+            console.log('Secret scan passed for tracked frontend, dashboard, and scripts files.');
+          }
+          NODE
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npx playwright test --reporter=line

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Véhicule | AutoMarket Maroc</title>
+  <meta name="description" content="Consultez les caractéristiques de ce véhicule d'occasion au Maroc avec AutoMarket Maroc.">
+  <link rel="canonical" href="https://automarket-maroc.vercel.app/car-details.html">
+  <meta property="og:type" content="product">
+  <meta property="og:locale" content="fr_MA">
+  <meta property="og:site_name" content="AutoMarket Maroc">
+  <meta property="og:title" content="Véhicule | AutoMarket Maroc">
+  <meta property="og:description" content="Consultez les caractéristiques de ce véhicule d'occasion au Maroc avec AutoMarket Maroc.">
+  <meta property="og:url" content="https://automarket-maroc.vercel.app/car-details.html">
+  <meta property="og:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Véhicule | AutoMarket Maroc">
+  <meta name="twitter:description" content="Consultez les caractéristiques de ce véhicule d'occasion au Maroc avec AutoMarket Maroc.">
+  <meta name="twitter:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <script id="vehicleJsonLd" type="application/ld+json"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/car-details.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="details-brand-link">
+          <img id="logoImg" src="images/logo/logo.png" alt="AutoMarket Maroc logo">
+          <strong id="dealerName">AutoMarket Maroc</strong>
+        </a>
+      </div>
+      <nav class="main-nav">
+        <a href="/#home" data-i18n="nav_home">Accueil</a>
+        <a href="/#cars" data-i18n="nav_cars">Voitures</a>
+        <a href="/#sell" data-i18n="nav_sell">Vendre</a>
+        <a href="/#features" data-i18n="nav_features">Services</a>
+        <a href="/#contact" data-i18n="nav_contact">Contact</a>
+      </nav>
+      <div class="language-switcher" aria-label="Language">
+        <button type="button" data-language="fr" aria-pressed="true">FR</button>
+        <button type="button" data-language="ar" aria-pressed="false">AR</button>
+      </div>
+      <div class="contact-sm">
+        <a id="whatsappHeader" target="_blank" rel="noopener" class="whatsapp-btn-sm" hidden data-i18n="details_whatsapp">WhatsApp</a>
+        <a id="phoneLink" hidden data-i18n="call">Appeler</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container details-page">
+    <a href="/#cars" class="btn btn-light back-link" data-i18n="details_back">← Retour aux voitures</a>
+    
+    <!-- Single container used by the canonical external renderer -->
+    <div id="carDetails"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <h3>AutoMarket Maroc</h3>
+        <p data-i18n="footer_intro">Votre partenaire pour acheter et vendre des voitures d'occasion au Maroc.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/#home" data-i18n="nav_home">Accueil</a>
+        <a href="/#cars" data-i18n="nav_cars">Voitures</a>
+        <a href="/#sell" data-i18n="nav_sell">Vendre</a>
+        <a href="/#features" data-i18n="nav_features">Services</a>
+        <a href="/#contact" data-i18n="nav_contact">Contact</a>
+        <a href="/privacy.html" data-i18n="privacy_link_label">Confidentialité</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AutoMarket Maroc — <span data-i18n="footer_rights">Tous droits réservés.</span></p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/i18n.js"></script>
+  <!-- canonical external renderer for the details page -->
+  <script src="js/car-details.js"></script>
+</body>
+</html>
