@@ -45,6 +45,14 @@
       "destination": "/frontend/index.html"
     },
     {
+      "source": "/dashboard",
+      "destination": "/dashboard/login.html"
+    },
+    {
+      "source": "/dashboard/(.*)",
+      "destination": "/dashboard/$1"
+    },
+    {
       "source": "/car-details.html",
       "destination": "/frontend/car-details.html"
     },
