@@ -11,7 +11,7 @@ const CONFIG = {
   supabaseUrl: "https://kdnwyemjbryypyfugkia.supabase.co",
   supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtkbnd5ZW1qYnJ5eXB5ZnVna2lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMjg4NjEsImV4cCI6MjEwMjgwNDg2MX0.s98Fv7HOePzcsqH-vxqHY1BDd6IGNpgspf1mg9ICdSg",
   siteUrl: "https://automarket-maroc.vercel.app",
-  logoPath: "images/logo/logo.png",
+  logoPath: "images/logo/logo-small.png",
   heroBgPath: "images/hero/hero.jpg"
 };
 

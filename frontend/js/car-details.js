@@ -95,9 +95,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     `/car-details.html?id=${encodeURIComponent(carId)}`,
     pageConfig.siteUrl || window.location.origin
   ).href;
-  const imageUrl = safeUrl(resolvedGallery[0], true)
+  const defaultOgImageUrl = new URL(
+    '/images/og/og-default.jpg',
+    pageConfig.siteUrl || window.location.origin
+  ).href;
+  const socialImageMaxBytes = 300_000;
+  const imageCandidate = uniqueGallery.length && safeUrl(resolvedGallery[0], true)
     ? new URL(safeUrl(resolvedGallery[0], true), window.location.origin).href
-    : new URL('images/placeholder.svg', window.location.href).href;
+    : '';
+  let imageUrl = defaultOgImageUrl;
   const titleElement = document.querySelector('head title');
   if (titleElement) titleElement.textContent = fullTitle;
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
@@ -135,6 +141,31 @@ document.addEventListener('DOMContentLoaded', async () => {
         itemCondition: 'https://schema.org/UsedCondition'
       }
     });
+  }
+
+  if (imageCandidate) {
+    fetch(imageCandidate, { method: 'HEAD' })
+      .then((response) => {
+        const contentLength = response.headers.get('content-length');
+        const imageSize = contentLength ? Number(contentLength) : NaN;
+        if (!response.ok || !Number.isSafeInteger(imageSize) || imageSize <= 0) {
+          console.warn('Could not determine vehicle image size; using the default social image.');
+          return;
+        }
+        if (imageSize >= socialImageMaxBytes) return;
+
+        imageUrl = imageCandidate;
+        document.querySelector('meta[property="og:image"]')?.setAttribute('content', imageUrl);
+        document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', imageUrl);
+        if (vehicleJsonLd) {
+          const structuredData = JSON.parse(vehicleJsonLd.textContent);
+          structuredData.image = imageUrl;
+          vehicleJsonLd.textContent = JSON.stringify(structuredData);
+        }
+      })
+      .catch((error) => {
+        console.warn('Could not determine vehicle image size; using the default social image.', error);
+      });
   }
 
   function whatsappLink(message) {

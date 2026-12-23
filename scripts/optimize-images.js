@@ -2,7 +2,13 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 
+const imageDirectory = path.resolve(__dirname, '..', 'frontend', 'images');
 const heroDirectory = path.resolve(__dirname, '..', 'frontend', 'images', 'hero');
+const logoPath = path.join(imageDirectory, 'logo', 'logo.png');
+const logoSize = 92;
+const ogDirectory = path.join(imageDirectory, 'og');
+const ogImagePath = path.join(ogDirectory, 'og-default.jpg');
+const ogImageMaxBytes = 200_000;
 const widths = [800, 1600];
 const maxBytes = 200_000;
 const qualities = [82, 74, 66, 58, 50, 42, 34, 26];
@@ -30,6 +36,50 @@ async function optimizeImage(filename, width) {
   throw new Error(`Could not reduce ${filename} at ${width}px below ${maxBytes} bytes.`);
 }
 
+async function optimizeLogo() {
+  const logo = sharp(logoPath).resize({
+    width: logoSize,
+    height: logoSize,
+    fit: 'contain',
+    background: { r: 255, g: 255, b: 255, alpha: 0 }
+  });
+  const outputs = [
+    {
+      filename: 'logo-small.webp',
+      data: await logo.clone().webp({ quality: 82, effort: 6 }).toBuffer()
+    },
+    {
+      filename: 'logo-small.png',
+      data: await logo.clone().png({ compressionLevel: 9 }).toBuffer()
+    }
+  ];
+
+  await Promise.all(outputs.map(({ filename, data }) =>
+    fs.writeFile(path.join(imageDirectory, 'logo', filename), data)));
+  for (const { filename, data } of outputs) {
+    console.log(`${filename}: ${data.length} bytes (${logoSize}x${logoSize})`);
+  }
+}
+
+async function optimizeOgDefault() {
+  await fs.mkdir(ogDirectory, { recursive: true });
+
+  for (const quality of [82, 76, 70, 64, 58, 52, 46, 40, 34, 28]) {
+    const output = await sharp(path.join(heroDirectory, 'hero.jpg'))
+      .resize({ width: 1200, height: 630, fit: 'cover', position: 'attention' })
+      .jpeg({ quality, mozjpeg: true, progressive: true })
+      .toBuffer();
+
+    if (output.length < ogImageMaxBytes) {
+      await fs.writeFile(ogImagePath, output);
+      console.log(`og-default.jpg: ${output.length} bytes (1200x630, quality ${quality})`);
+      return;
+    }
+  }
+
+  throw new Error(`Could not reduce og-default.jpg below ${ogImageMaxBytes} bytes.`);
+}
+
 async function main() {
   const files = (await fs.readdir(heroDirectory))
     .filter((filename) => /\.jpe?g$/i.test(filename))
@@ -44,6 +94,9 @@ async function main() {
       await optimizeImage(filename, width);
     }
   }
+
+  await optimizeLogo();
+  await optimizeOgDefault();
 }
 
 main().catch((error) => {

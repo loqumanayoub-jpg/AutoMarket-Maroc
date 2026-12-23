@@ -17,6 +17,49 @@ async function expectDeferredScripts(page, expectedSources) {
   expect(scripts).toEqual(expectedSources.map((src) => ({ src, defer: true })));
 }
 
+async function mockCarData(page, car, imageSize) {
+  await page.route('**/*', (route) => {
+    const request = route.request();
+    if (request.url() === car.main_image && request.method() === 'HEAD') {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-expose-headers': 'content-length',
+          'content-length': String(imageSize),
+        },
+      });
+    }
+    if (request.url().startsWith(baseUrl)) return route.continue();
+    return route.abort();
+  });
+  await page.addInitScript((mockCar) => {
+    window.supabase = {
+      createClient() {
+        return {
+          from(tableName) {
+            return {
+              select() { return this; },
+              eq() { return this; },
+              order() { return this; },
+              limit() { return this; },
+              maybeSingle() {
+                return Promise.resolve({
+                  data: tableName === 'settings' ? null : mockCar,
+                  error: null,
+                });
+              },
+              then(resolve, reject) {
+                return Promise.resolve({ data: [mockCar], error: null }).then(resolve, reject);
+              },
+            };
+          },
+        };
+      },
+    };
+  }, car);
+}
+
 test.beforeAll(async () => {
   server = http.createServer(async (request, response) => {
     try {
@@ -35,6 +78,7 @@ test.beforeAll(async () => {
         '.js': 'text/javascript',
         '.json': 'application/json',
         '.jpg': 'image/jpeg',
+        '.png': 'image/png',
         '.svg': 'image/svg+xml',
         '.webp': 'image/webp',
       };
@@ -172,37 +216,7 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
     guarantee_months: 3,
   };
 
-  await page.route('**/*', (route) => {
-    if (route.request().url().startsWith(baseUrl)) {
-      return route.continue();
-    }
-    return route.abort();
-  });
-  await page.addInitScript((mockCar) => {
-    window.supabase = {
-      createClient() {
-        return {
-          from(tableName) {
-            return {
-              select() { return this; },
-              eq() { return this; },
-              order() { return this; },
-              limit() { return this; },
-              maybeSingle() {
-                return Promise.resolve({
-                  data: tableName === 'settings' ? null : mockCar,
-                  error: null,
-                });
-              },
-              then(resolve, reject) {
-                return Promise.resolve({ data: [mockCar], error: null }).then(resolve, reject);
-              },
-            };
-          },
-        };
-      },
-    };
-  }, car);
+  await mockCarData(page, car, 204800);
 
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#carsGrid .card')).toHaveCount(1);
@@ -217,11 +231,26 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
     'fetchpriority',
     'high',
   );
-  for (const logo of [page.locator('#logoImg'), page.locator('footer .footer-brand img')]) {
-    await expect(logo).toHaveAttribute('loading', 'lazy');
-    await expect(logo).toHaveAttribute('width', '1408');
-    await expect(logo).toHaveAttribute('height', '768');
-  }
+  const headerLogo = page.locator('#logoImg');
+  await expect(headerLogo).not.toHaveAttribute('loading', 'lazy');
+  await expect(headerLogo).toHaveAttribute('width', '92');
+  await expect(headerLogo).toHaveAttribute('height', '92');
+  await expect(headerLogo).toHaveAttribute('src', '/images/logo/logo-small.png');
+  await expect.poll(() => headerLogo.evaluate((image) => image.currentSrc))
+    .toBe(`${baseUrl}/images/logo/logo-small.webp`);
+  await expect(page.locator('.brand picture source')).toHaveAttribute(
+    'srcset',
+    'images/logo/logo-small.webp',
+  );
+  const footerLogo = page.locator('footer .footer-brand img');
+  await expect(footerLogo).toHaveAttribute('loading', 'lazy');
+  await expect(footerLogo).toHaveAttribute('width', '92');
+  await expect(footerLogo).toHaveAttribute('height', '92');
+  await expect(page.locator('link[rel="preconnect"]')).toHaveAttribute(
+    'href',
+    'https://kdnwyemjbryypyfugkia.supabase.co',
+  );
+  await expect(page.locator('link[rel="preconnect"]')).toHaveAttribute('crossorigin', '');
   await expectDeferredScripts(page, [
     'js/config.js',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
@@ -255,6 +284,10 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
     'js/car-details.js',
   ]);
   await expect(page.locator('#carDetails h1')).toHaveText('Toyota Corolla');
+  await expect(page.locator('link[rel="preconnect"]')).toHaveAttribute(
+    'href',
+    'https://kdnwyemjbryypyfugkia.supabase.co',
+  );
   await expect.poll(() => page.evaluate(() => document.title))
     .toBe('Toyota Corolla | AutoMarket Maroc');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -269,6 +302,77 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   expect(vehicleData['@type']).toBe('Vehicle');
   expect(vehicleData.offers['@type']).toBe('Offer');
   expect(vehicleData.offers.priceCurrency).toBe('MAD');
+});
+
+test('uses the default social image when a vehicle image is 300 KB or larger', async ({ page }) => {
+  const car = {
+    id: 28,
+    brand: 'Honda',
+    model: 'Civic',
+    year: 2022,
+    price: 200000,
+    mileage: 25000,
+    fuel: 'Diesel',
+    transmission: 'Manuelle',
+    city: 'Casablanca',
+    main_image: 'https://kdnwyemjbryypyfugkia.supabase.co/storage/v1/object/public/car-images/cars/large.webp',
+    gallery: [],
+    status: 'available',
+    description: 'Véhicule disponible.',
+    inspection_status: 'verified',
+    guarantee_months: 0,
+  };
+  let sizeChecks = 0;
+  await page.route('**/*', (route) => {
+    const request = route.request();
+    if (request.url() === car.main_image && request.method() === 'HEAD') {
+      sizeChecks += 1;
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-expose-headers': 'content-length',
+          'content-length': '300000',
+        },
+      });
+    }
+    if (request.url().startsWith(baseUrl)) return route.continue();
+    return route.abort();
+  });
+  await page.addInitScript((mockCar) => {
+    window.supabase = {
+      createClient() {
+        return {
+          from(tableName) {
+            return {
+              select() { return this; },
+              eq() { return this; },
+              order() { return this; },
+              limit() { return this; },
+              maybeSingle() {
+                return Promise.resolve({
+                  data: tableName === 'settings' ? null : mockCar,
+                  error: null,
+                });
+              },
+            };
+          },
+        };
+      },
+    };
+  }, car);
+
+  await page.goto(`${baseUrl}/car-details.html?id=28`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#carDetails h1')).toHaveText('Honda Civic');
+  await expect.poll(() => sizeChecks).toBe(1);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://automarket-maroc.vercel.app/images/og/og-default.jpg',
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    'https://automarket-maroc.vercel.app/images/og/og-default.jpg',
+  );
 });
 
 async function setupPublicPage(page) {

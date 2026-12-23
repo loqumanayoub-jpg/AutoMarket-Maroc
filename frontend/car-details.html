@@ -12,11 +12,12 @@
   <meta property="og:title" content="Véhicule | AutoMarket Maroc">
   <meta property="og:description" content="Consultez les caractéristiques de ce véhicule d'occasion au Maroc avec AutoMarket Maroc.">
   <meta property="og:url" content="https://automarket-maroc.vercel.app/car-details.html">
-  <meta property="og:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <meta property="og:image" content="https://automarket-maroc.vercel.app/images/og/og-default.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Véhicule | AutoMarket Maroc">
   <meta name="twitter:description" content="Consultez les caractéristiques de ce véhicule d'occasion au Maroc avec AutoMarket Maroc.">
-  <meta name="twitter:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <meta name="twitter:image" content="https://automarket-maroc.vercel.app/images/og/og-default.jpg">
+  <link rel="preconnect" href="https://kdnwyemjbryypyfugkia.supabase.co" crossorigin>
   <script id="vehicleJsonLd" type="application/ld+json"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/car-details.css">
@@ -26,7 +27,10 @@
     <div class="container header-inner">
       <div class="brand">
         <a href="/" class="details-brand-link">
-          <img id="logoImg" src="images/logo/logo.png" alt="AutoMarket Maroc logo">
+          <picture>
+            <source srcset="images/logo/logo-small.webp" type="image/webp">
+            <img id="logoImg" src="images/logo/logo-small.png" alt="AutoMarket Maroc logo" width="92" height="92">
+          </picture>
           <strong id="dealerName">AutoMarket Maroc</strong>
         </a>
       </div>
