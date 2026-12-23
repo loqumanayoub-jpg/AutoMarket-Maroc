@@ -7,6 +7,16 @@ const frontendRoot = path.resolve(__dirname, '..', 'frontend');
 let server;
 let baseUrl;
 
+async function expectDeferredScripts(page, expectedSources) {
+  const scripts = await page.locator('body > script[src]').evaluateAll((elements) =>
+    elements.map((script) => ({
+      src: script.getAttribute('src'),
+      defer: script.defer,
+    })),
+  );
+  expect(scripts).toEqual(expectedSources.map((src) => ({ src, defer: true })));
+}
+
 test.beforeAll(async () => {
   server = http.createServer(async (request, response) => {
     try {
@@ -199,6 +209,28 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('#contact')).toBeHidden();
+  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute(
+    'href',
+    '/images/hero/hero-800.webp',
+  );
+  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute(
+    'fetchpriority',
+    'high',
+  );
+  for (const logo of [page.locator('#logoImg'), page.locator('footer .footer-brand img')]) {
+    await expect(logo).toHaveAttribute('loading', 'lazy');
+    await expect(logo).toHaveAttribute('width', '1408');
+    await expect(logo).toHaveAttribute('height', '768');
+  }
+  await expectDeferredScripts(page, [
+    'js/config.js',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
+    'js/supabase.js',
+    'js/utils.js',
+    'js/i18n.js',
+    'js/cars.js',
+    'js/script.js',
+  ]);
   const dealerJsonLdText = await page.locator('#autoDealerJsonLd').textContent();
   expect(dealerJsonLdText).toContain('"@type":"AutoDealer"');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -214,6 +246,14 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
     .toBe('ar');
 
   await page.goto(`${baseUrl}/car-details.html?id=27`, { waitUntil: 'domcontentloaded' });
+  await expectDeferredScripts(page, [
+    'js/config.js',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
+    'js/supabase.js',
+    'js/utils.js',
+    'js/i18n.js',
+    'js/car-details.js',
+  ]);
   await expect(page.locator('#carDetails h1')).toHaveText('Toyota Corolla');
   await expect.poll(() => page.evaluate(() => document.title))
     .toBe('Toyota Corolla | AutoMarket Maroc');
@@ -315,6 +355,13 @@ test('sell form requires consent and shows an inline error before WhatsApp submi
 test('privacy notice loads in French and Arabic and footer links work', async ({ page }) => {
   await setupPublicPage(page);
   await page.goto(`${baseUrl}/privacy.html`, { waitUntil: 'domcontentloaded' });
+  await expectDeferredScripts(page, [
+    'js/config.js',
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
+    'js/supabase.js',
+    'js/i18n.js',
+    'js/privacy.js',
+  ]);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('h1')).toHaveText('Politique de confidentialité | AutoMarket Maroc');
