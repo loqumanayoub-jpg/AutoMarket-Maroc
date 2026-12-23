@@ -192,7 +192,7 @@ test('loads cars in pages and resets pagination when filters change', async ({ p
   await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
   await expect(page.locator('#heroBg source')).toHaveAttribute(
     'srcset',
-    'images/hero/hero-800.webp 800w, images/hero/hero-1600.webp 1600w',
+    'images/hero/hero-800.webp 640w, images/hero/hero-1600.webp 1600w',
   );
 
   await page.locator('#brandFilter').selectOption({ label: 'Toyota' });
@@ -249,13 +249,18 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   );
   await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute(
     'imagesrcset',
-    '/images/hero/hero-800.webp 800w, /images/hero/hero-1600.webp 1600w',
+    '/images/hero/hero-800.webp 640w, /images/hero/hero-1600.webp 1600w',
   );
   await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute('imagesizes', '100vw');
-  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"]')).toHaveAttribute(
-    'crossorigin',
-    '',
+  const stylesheet = page.locator('link[rel="stylesheet"][href="css/style.css"]');
+  await expect(stylesheet).toHaveAttribute('media', 'all');
+  await expect(stylesheet).toHaveAttribute('onload', "this.media='all'");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    'href',
+    '/images/logo/logo-small.png',
   );
+  const noscriptStylesheet = await page.locator('noscript').evaluate((element) => element.innerHTML);
+  expect(noscriptStylesheet).toContain('href="css/style.css"');
   const headerLogo = page.locator('#logoImg');
   await expect(headerLogo).not.toHaveAttribute('loading', 'lazy');
   await expect(headerLogo).toHaveAttribute('width', '92');
@@ -306,14 +311,14 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
     'js/car-details.js',
   ]);
   await expect(page.locator('#carDetails h1')).toHaveText('Toyota Corolla');
-  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"]')).toHaveAttribute(
-    'crossorigin',
-    '',
-  );
   const carDetailsSupabasePreconnect = page.locator(
     'link[rel="preconnect"][href="https://kdnwyemjbryypyfugkia.supabase.co"]',
   );
   await expect(carDetailsSupabasePreconnect).toHaveAttribute('crossorigin', '');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    'href',
+    '/images/logo/logo-small.png',
+  );
   await expect.poll(() => page.evaluate(() => document.title))
     .toBe('Toyota Corolla | AutoMarket Maroc');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -427,9 +432,9 @@ test('privacy notice loads in French and Arabic and footer links work', async ({
     'js/i18n.js',
     'js/privacy.js',
   ]);
-  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"]')).toHaveAttribute(
-    'crossorigin',
-    '',
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    'href',
+    '/images/logo/logo-small.png',
   );
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');

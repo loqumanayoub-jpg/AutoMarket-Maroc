@@ -12,6 +12,8 @@ const ogImageMaxBytes = 200_000;
 const widths = [800, 1600];
 const maxBytes = 200_000;
 const qualities = [82, 74, 66, 58, 50, 42, 34, 26];
+const compressedHeroWidth = 640;
+const compressedHeroMaxBytes = 35_000;
 
 async function optimizeImage(filename, width) {
   const inputPath = path.join(heroDirectory, filename);
@@ -34,6 +36,21 @@ async function optimizeImage(filename, width) {
   }
 
   throw new Error(`Could not reduce ${filename} at ${width}px below ${maxBytes} bytes.`);
+}
+
+async function optimizeCompressedHero() {
+  const outputPath = path.join(heroDirectory, 'hero-800.webp');
+  const output = await sharp(path.join(heroDirectory, 'hero.jpg'))
+    .resize({ width: compressedHeroWidth, withoutEnlargement: true })
+    .webp({ quality: 72, effort: 6, smartSubsample: true })
+    .toBuffer();
+
+  if (output.length >= compressedHeroMaxBytes) {
+    throw new Error(`Could not reduce hero-800.webp below ${compressedHeroMaxBytes} bytes at quality 72.`);
+  }
+
+  await fs.writeFile(outputPath, output);
+  console.log(`hero-800.webp: ${output.length} bytes (${compressedHeroWidth}px, quality 72)`);
 }
 
 async function optimizeLogo() {
@@ -91,10 +108,12 @@ async function main() {
 
   for (const filename of files) {
     for (const width of widths) {
+      if (filename === 'hero.jpg' && width === 800) continue;
       await optimizeImage(filename, width);
     }
   }
 
+  await optimizeCompressedHero();
   await optimizeLogo();
   await optimizeOgDefault();
 }
