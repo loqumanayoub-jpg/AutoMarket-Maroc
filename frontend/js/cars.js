@@ -46,8 +46,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function loadPublicCars(container) {
-    if (!window.supabase || typeof window.supabase.from !== 'function') {
-        console.error('Supabase client is not loaded.');
+    if (typeof getCarsFromSupabase !== 'function') {
+        console.error('Public car data helpers are not loaded.');
         container.innerHTML = '<p class="error-message">تعذر الاتصال بقاعدة البيانات حالياً.</p>';
         return;
     }
@@ -55,17 +55,7 @@ async function loadPublicCars(container) {
     container.innerHTML = '<p class="loading-message">جاري تحميل السيارات المتاحة...</p>';
 
     try {
-        const { data: cars, error } = await window.supabase
-            .from('cars')
-            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at')
-            .eq('status', 'available')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            console.error('Error fetching cars:', error.message);
-            container.innerHTML = '<p class="error-message">حدث خطأ أثناء جلب البيانات.</p>';
-            return;
-        }
+        const cars = await getCarsFromSupabase();
 
         if (!cars || cars.length === 0) {
             container.innerHTML = '<p class="empty-message">لا توجد سيارات معروضة للبيع حالياً.</p>';

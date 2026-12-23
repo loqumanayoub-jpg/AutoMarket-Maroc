@@ -1107,12 +1107,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             };
 
             try {
-              const res = await fetch(`${SUPABASE_URL}/functions/v1/submit-message`, {
+              const res = await fetch(`${CONFIG.supabaseUrl}/functions/v1/submit-message`, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
-                  apikey: SUPABASE_ANON_KEY,
-                  Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+                  apikey: CONFIG.supabaseAnonKey,
+                  Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
                 },
                 body: JSON.stringify(payload)
               });
@@ -1172,12 +1172,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (contactFormStatus) contactFormStatus.textContent = t("contact_sending");
 
       try {
-        const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-message`, {
+        const response = await fetch(`${CONFIG.supabaseUrl}/functions/v1/submit-message`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            apikey: CONFIG.supabaseAnonKey,
+            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`
           },
           body: JSON.stringify({
             name: formData.get("name"),
