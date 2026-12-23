@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/dashboard/">
     <title>تسجيل الدخول — AutoMarket Maroc Dashboard</title>
-    <link rel="stylesheet" href="../frontend/css/style.css">
+    <link rel="stylesheet" href="/frontend/css/style.css">
     <style>
         .reset-overlay {
             position: fixed;
@@ -115,9 +116,10 @@
     </main>
   </div>
 
+  <script src="/frontend/js/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../frontend/js/supabase.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/login.js"></script>
+  <script src="/frontend/js/supabase.js"></script>
+  <script src="/dashboard/js/ui.js"></script>
+  <script src="/dashboard/js/login.js"></script>
 </body>
 </html>
