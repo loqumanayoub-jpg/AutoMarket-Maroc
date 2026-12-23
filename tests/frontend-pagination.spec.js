@@ -2,12 +2,15 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
+const frontendConfig = require('../frontend/js/config.js');
 
 const frontendRoot = path.resolve(__dirname, '..', 'frontend');
+const supabaseOrigin = new URL(frontendConfig.supabaseUrl).origin;
 let server;
 let baseUrl;
 
 async function expectDeferredScripts(page, expectedSources) {
+  await expect(page.locator('script[src*="supabase-js"]')).toHaveCount(0);
   const scripts = await page.locator('body > script[src]').evaluateAll((elements) =>
     elements.map((script) => ({
       src: script.getAttribute('src'),
@@ -17,47 +20,80 @@ async function expectDeferredScripts(page, expectedSources) {
   expect(scripts).toEqual(expectedSources.map((src) => ({ src, defer: true })));
 }
 
-async function mockCarData(page, car, imageSize) {
+async function setupSupabaseMocks(page, { cars = [], settings = null, imageSizes = {} } = {}) {
+  let submittedMessages = 0;
+  const restCalls = [];
+  const imageSizeCalls = [];
+  const corsHeaders = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'apikey, authorization, content-type',
+    'access-control-allow-methods': 'GET, POST, HEAD, OPTIONS',
+  };
+
   await page.route('**/*', (route) => {
     const request = route.request();
-    if (request.url() === car.main_image && request.method() === 'HEAD') {
-      return route.fulfill({
-        status: 200,
-        headers: {
-          'access-control-allow-origin': '*',
-          'access-control-expose-headers': 'content-length',
-          'content-length': String(imageSize),
-        },
-      });
+    const requestUrl = new URL(request.url());
+
+    if (requestUrl.origin === supabaseOrigin) {
+      if (request.method() === 'OPTIONS') {
+        return route.fulfill({ status: 204, headers: corsHeaders });
+      }
+
+      if (requestUrl.pathname === '/functions/v1/submit-message' && request.method() === 'POST') {
+        submittedMessages += 1;
+        return route.fulfill({
+          status: 201,
+          headers: { ...corsHeaders, 'content-type': 'application/json' },
+          body: '{"ok":true}',
+        });
+      }
+
+      if (requestUrl.pathname.startsWith('/rest/v1/') && request.method() === 'GET') {
+        restCalls.push({ url: requestUrl.href, headers: request.headers() });
+        let rows = requestUrl.pathname.endsWith('/settings')
+          ? (settings ? [settings] : [])
+          : [...cars];
+        const idFilter = requestUrl.searchParams.get('id');
+        if (idFilter && /^eq\.\d+$/.test(idFilter)) {
+          rows = rows.filter((car) => String(car.id) === idFilter.slice(3));
+        }
+        if (requestUrl.searchParams.get('status') === 'eq.available') {
+          rows = rows.filter((car) => car.status === 'available');
+        }
+        return route.fulfill({
+          status: 200,
+          headers: { ...corsHeaders, 'content-type': 'application/json' },
+          body: JSON.stringify(rows),
+        });
+      }
+
+      if (request.method() === 'HEAD' && Object.prototype.hasOwnProperty.call(imageSizes, requestUrl.href)) {
+        imageSizeCalls.push(requestUrl.href);
+        return route.fulfill({
+          status: 200,
+          headers: {
+            ...corsHeaders,
+            'access-control-expose-headers': 'content-length',
+            'content-length': String(imageSizes[requestUrl.href]),
+          },
+        });
+      }
     }
-    if (request.url().startsWith(baseUrl)) return route.continue();
+    if (requestUrl.href.startsWith(baseUrl)) return route.continue();
     return route.abort();
   });
-  await page.addInitScript((mockCar) => {
-    window.supabase = {
-      createClient() {
-        return {
-          from(tableName) {
-            return {
-              select() { return this; },
-              eq() { return this; },
-              order() { return this; },
-              limit() { return this; },
-              maybeSingle() {
-                return Promise.resolve({
-                  data: tableName === 'settings' ? null : mockCar,
-                  error: null,
-                });
-              },
-              then(resolve, reject) {
-                return Promise.resolve({ data: [mockCar], error: null }).then(resolve, reject);
-              },
-            };
-          },
-        };
-      },
-    };
-  }, car);
+  return {
+    restCalls,
+    imageSizeCalls,
+    submittedMessages: () => submittedMessages,
+  };
+}
+
+async function mockCarData(page, car, imageSize) {
+  return setupSupabaseMocks(page, {
+    cars: [car],
+    imageSizes: { [car.main_image]: imageSize },
+  });
 }
 
 test.beforeAll(async () => {
@@ -119,41 +155,7 @@ test('loads cars in pages and resets pagination when filters change', async ({ p
     created_at: new Date(2025, 0, index + 1).toISOString(),
   }));
 
-  await page.route('**/*', (route) => {
-    if (route.request().url().startsWith(baseUrl)) {
-      return route.continue();
-    }
-    return route.abort();
-  });
-  await page.addInitScript((mockCars) => {
-    window.__selectedCarColumns = [];
-    window.supabase = {
-      createClient() {
-        return {
-          from(tableName) {
-            return {
-              select(columns) {
-                window.__selectedCarColumns.push(columns);
-                return this;
-              },
-              eq() { return this; },
-              order() { return this; },
-              limit() { return this; },
-              maybeSingle() {
-                return Promise.resolve({
-                  data: tableName === 'settings' ? null : mockCars[0],
-                  error: null,
-                });
-              },
-              then(resolve, reject) {
-                return Promise.resolve({ data: mockCars, error: null }).then(resolve, reject);
-              },
-            };
-          },
-        };
-      },
-    };
-  }, cars);
+  const api = await setupSupabaseMocks(page, { cars });
 
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
   const cards = page.locator('#carsGrid .card');
@@ -162,8 +164,18 @@ test('loads cars in pages and resets pagination when filters change', async ({ p
   await expect(cards).toHaveCount(12);
   await expect(page.locator('#resultsCount')).toHaveText('25 véhicules');
   await expect(loadMore).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.__selectedCarColumns))
-    .toContain('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at');
+  await expect.poll(() => api.restCalls.length).toBeGreaterThan(0);
+  const listRequest = api.restCalls.find(({ url }) => {
+    const requestUrl = new URL(url);
+    return requestUrl.pathname.endsWith('/cars') && !requestUrl.searchParams.has('id');
+  });
+  expect(listRequest).toBeTruthy();
+  const listQuery = new URL(listRequest.url).searchParams;
+  expect(listQuery.get('select')).toBe('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at');
+  expect(listQuery.get('status')).toBe('eq.available');
+  expect(listQuery.get('order')).toBe('created_at.desc');
+  expect(listRequest.headers.apikey).toBeTruthy();
+  expect(listRequest.headers.authorization).toMatch(/^Bearer .+/);
   await loadMore.click();
   await expect(cards).toHaveCount(24);
   await loadMore.click();
@@ -193,8 +205,12 @@ test('loads cars in pages and resets pagination when filters change', async ({ p
 
   await page.locator('#carsGrid .card').first().getByRole('link', { name: 'Voir détails' }).click();
   await expect(page.locator('#carDetails h1')).toHaveText('Toyota Model 1');
-  await expect.poll(() => page.evaluate(() => window.__selectedCarColumns))
-    .toContain('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, gallery, status, description, inspection_status, guarantee_months, created_at');
+  await expect.poll(() => api.restCalls.some(({ url }) =>
+    new URL(url).searchParams.get('id') === 'eq.1')).toBe(true);
+  const detailsRequest = api.restCalls.find(({ url }) =>
+    new URL(url).searchParams.get('id') === 'eq.1');
+  expect(new URL(detailsRequest.url).searchParams.get('select'))
+    .toContain('main_image, gallery, status, description');
 });
 
 test('localizes the frontend and builds vehicle SEO metadata safely', async ({ page }) => {
@@ -216,7 +232,7 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
     guarantee_months: 3,
   };
 
-  await mockCarData(page, car, 204800);
+  const api = await mockCarData(page, car, 204800);
 
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#carsGrid .card')).toHaveCount(1);
@@ -230,6 +246,15 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute(
     'fetchpriority',
     'high',
+  );
+  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute(
+    'imagesrcset',
+    '/images/hero/hero-800.webp 800w, /images/hero/hero-1600.webp 1600w',
+  );
+  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute('imagesizes', '100vw');
+  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"]')).toHaveAttribute(
+    'crossorigin',
+    '',
   );
   const headerLogo = page.locator('#logoImg');
   await expect(headerLogo).not.toHaveAttribute('loading', 'lazy');
@@ -246,14 +271,12 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   await expect(footerLogo).toHaveAttribute('loading', 'lazy');
   await expect(footerLogo).toHaveAttribute('width', '92');
   await expect(footerLogo).toHaveAttribute('height', '92');
-  await expect(page.locator('link[rel="preconnect"]')).toHaveAttribute(
-    'href',
-    'https://kdnwyemjbryypyfugkia.supabase.co',
+  const homeSupabasePreconnect = page.locator(
+    'link[rel="preconnect"][href="https://kdnwyemjbryypyfugkia.supabase.co"]',
   );
-  await expect(page.locator('link[rel="preconnect"]')).toHaveAttribute('crossorigin', '');
+  await expect(homeSupabasePreconnect).toHaveAttribute('crossorigin', '');
   await expectDeferredScripts(page, [
     'js/config.js',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
     'js/supabase.js',
     'js/utils.js',
     'js/i18n.js',
@@ -277,17 +300,20 @@ test('localizes the frontend and builds vehicle SEO metadata safely', async ({ p
   await page.goto(`${baseUrl}/car-details.html?id=27`, { waitUntil: 'domcontentloaded' });
   await expectDeferredScripts(page, [
     'js/config.js',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
     'js/supabase.js',
     'js/utils.js',
     'js/i18n.js',
     'js/car-details.js',
   ]);
   await expect(page.locator('#carDetails h1')).toHaveText('Toyota Corolla');
-  await expect(page.locator('link[rel="preconnect"]')).toHaveAttribute(
-    'href',
-    'https://kdnwyemjbryypyfugkia.supabase.co',
+  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"]')).toHaveAttribute(
+    'crossorigin',
+    '',
   );
+  const carDetailsSupabasePreconnect = page.locator(
+    'link[rel="preconnect"][href="https://kdnwyemjbryypyfugkia.supabase.co"]',
+  );
+  await expect(carDetailsSupabasePreconnect).toHaveAttribute('crossorigin', '');
   await expect.poll(() => page.evaluate(() => document.title))
     .toBe('Toyota Corolla | AutoMarket Maroc');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -322,49 +348,11 @@ test('uses the default social image when a vehicle image is 300 KB or larger', a
     inspection_status: 'verified',
     guarantee_months: 0,
   };
-  let sizeChecks = 0;
-  await page.route('**/*', (route) => {
-    const request = route.request();
-    if (request.url() === car.main_image && request.method() === 'HEAD') {
-      sizeChecks += 1;
-      return route.fulfill({
-        status: 200,
-        headers: {
-          'access-control-allow-origin': '*',
-          'access-control-expose-headers': 'content-length',
-          'content-length': '300000',
-        },
-      });
-    }
-    if (request.url().startsWith(baseUrl)) return route.continue();
-    return route.abort();
-  });
-  await page.addInitScript((mockCar) => {
-    window.supabase = {
-      createClient() {
-        return {
-          from(tableName) {
-            return {
-              select() { return this; },
-              eq() { return this; },
-              order() { return this; },
-              limit() { return this; },
-              maybeSingle() {
-                return Promise.resolve({
-                  data: tableName === 'settings' ? null : mockCar,
-                  error: null,
-                });
-              },
-            };
-          },
-        };
-      },
-    };
-  }, car);
+  const api = await mockCarData(page, car, 300000);
 
   await page.goto(`${baseUrl}/car-details.html?id=28`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#carDetails h1')).toHaveText('Honda Civic');
-  await expect.poll(() => sizeChecks).toBe(1);
+  await expect.poll(() => api.imageSizeCalls.length).toBe(1);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
     'https://automarket-maroc.vercel.app/images/og/og-default.jpg',
@@ -376,51 +364,20 @@ test('uses the default social image when a vehicle image is 300 KB or larger', a
 });
 
 async function setupPublicPage(page) {
-  let submittedMessages = 0;
-  await page.route('**/*', (route) => {
-    const requestUrl = route.request().url();
-    if (requestUrl.includes('/functions/v1/submit-message')) {
-      submittedMessages += 1;
-      return route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' });
-    }
-    if (requestUrl.startsWith(baseUrl)) return route.continue();
-    return route.abort();
-  });
-  await page.addInitScript(() => {
-    const settings = {
+  return setupSupabaseMocks(page, {
+    settings: {
       dealer_name: 'Garage Test',
       phone: '+212600000000',
       whatsapp: '212600000000',
       email: 'contact@example.test',
       address: '1 rue du Test',
       city: 'Rabat',
-    };
-    window.supabase = {
-      createClient() {
-        return {
-          from(tableName) {
-            return {
-              select() { return this; },
-              eq() { return this; },
-              order() { return this; },
-              limit() { return this; },
-              maybeSingle() {
-                return Promise.resolve({ data: tableName === 'settings' ? settings : null, error: null });
-              },
-              then(resolve, reject) {
-                return Promise.resolve({ data: [], error: null }).then(resolve, reject);
-              },
-            };
-          },
-        };
-      },
-    };
+    },
   });
-  return () => submittedMessages;
 }
 
-test('contact form requires consent and shows an inline error', async ({ page }) => {
-  const getSubmittedMessages = await setupPublicPage(page);
+test('contact form requires consent and submits approved requests through submit-message', async ({ page }) => {
+  const api = await setupPublicPage(page);
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#contact')).toBeVisible();
   await page.locator('#contactName').fill('Test Client');
@@ -432,11 +389,16 @@ test('contact form requires consent and shows an inline error', async ({ page })
 
   await expect(page.locator('#contactConsentError')).toBeVisible();
   await expect(page.locator('#contactConsent')).not.toBeChecked();
-  expect(getSubmittedMessages()).toBe(0);
+  expect(api.submittedMessages()).toBe(0);
+
+  await page.locator('#contactConsent').check();
+  await page.locator('#contactForm button[type="submit"]').click();
+  await expect.poll(() => api.submittedMessages()).toBe(1);
+  await expect(page.locator('#contactFormStatus')).not.toBeEmpty();
 });
 
 test('sell form requires consent and shows an inline error before WhatsApp submission', async ({ page }) => {
-  const getSubmittedMessages = await setupPublicPage(page);
+  const api = await setupPublicPage(page);
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.locator('#sellerName').fill('Test Seller');
   await page.locator('#sellerPhone').fill('+212600000000');
@@ -453,7 +415,7 @@ test('sell form requires consent and shows an inline error before WhatsApp submi
 
   await expect(page.locator('#sellConsentError')).toBeVisible();
   await expect(page.locator('#sellConsent')).not.toBeChecked();
-  expect(getSubmittedMessages()).toBe(0);
+  expect(api.submittedMessages()).toBe(0);
 });
 
 test('privacy notice loads in French and Arabic and footer links work', async ({ page }) => {
@@ -461,11 +423,14 @@ test('privacy notice loads in French and Arabic and footer links work', async ({
   await page.goto(`${baseUrl}/privacy.html`, { waitUntil: 'domcontentloaded' });
   await expectDeferredScripts(page, [
     'js/config.js',
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js',
     'js/supabase.js',
     'js/i18n.js',
     'js/privacy.js',
   ]);
+  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"]')).toHaveAttribute(
+    'crossorigin',
+    '',
+  );
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('h1')).toHaveText('Politique de confidentialité | AutoMarket Maroc');

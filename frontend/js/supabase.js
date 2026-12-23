@@ -1,33 +1,44 @@
 window.SUPABASE_URL = CONFIG.supabaseUrl;
 window.SUPABASE_ANON_KEY = CONFIG.supabaseAnonKey;
-// Initialize the browser SDK once and expose a usable client on window.supabase.
-const supabaseBrowserSdk = window.supabase || globalThis.supabase;
 
+// Keep the SDK client for dashboard pages, which load the SDK for Auth and Storage.
+const supabaseBrowserSdk = window.supabase || globalThis.supabase;
 if (supabaseBrowserSdk && typeof supabaseBrowserSdk.createClient === 'function') {
     window.supabase = supabaseBrowserSdk.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-} else {
-    console.error('Supabase CDN library is missing or invalid.');
+}
+
+async function fetchSupabaseRows(table, filters) {
+    const url = new URL(`/rest/v1/${encodeURIComponent(table)}`, CONFIG.supabaseUrl);
+    Object.entries(filters).forEach(([key, value]) => {
+        url.searchParams.set(key, String(value));
+    });
+
+    const response = await fetch(url, {
+        headers: {
+            apikey: CONFIG.supabaseAnonKey,
+            Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
+            Accept: 'application/json'
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error(`Supabase REST request for ${table} failed with status ${response.status}.`);
+    }
+
+    const rows = await response.json();
+    if (!Array.isArray(rows)) {
+        throw new Error(`Supabase REST request for ${table} returned an invalid response.`);
+    }
+    return rows;
 }
 
 async function getPublicSettings() {
-    if (!window.supabase || typeof window.supabase.from !== 'function') {
-        console.error('Supabase client is not initialized; public settings are unavailable.');
-        return null;
-    }
-
     try {
-        const { data, error } = await window.supabase
-            .from('settings')
-            .select('dealer_name, phone, whatsapp, email, address, city, facebook, instagram, google_maps_url')
-            .order('id', { ascending: true })
-            .limit(1)
-            .maybeSingle();
-
-        if (error) {
-            console.error('Error fetching public settings:', error.message);
-            return null;
-        }
-
+        const [data] = await fetchSupabaseRows('settings', {
+            select: 'dealer_name, phone, whatsapp, email, address, city, facebook, instagram, google_maps_url',
+            order: 'id.asc',
+            limit: 1
+        });
         if (!data) return null;
 
         Object.assign(window.CONFIG, {
@@ -43,7 +54,7 @@ async function getPublicSettings() {
         });
         return window.CONFIG;
     } catch (error) {
-        console.error('Unexpected error fetching public settings:', error);
+        console.error('Error fetching public settings:', error);
         return null;
     }
 }
@@ -54,28 +65,12 @@ window.getPublicSettings = getPublicSettings;
  * دالة جلب السيارات المتاحة للـ Frontend
  */
 async function getCarsFromSupabase() {
-    if (!window.supabase || typeof window.supabase.from !== 'function') {
-        console.error('Supabase client is not initialized.');
-        return [];
-    }
-
-    try {
-        const { data, error } = await window.supabase
-            .from('cars')
-            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at')
-            .eq('status', 'available')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            console.error('Error fetching cars:', error.message);
-            return [];
-        }
-
-        return (data || []).map(normalizeCarRecord);
-    } catch (err) {
-        console.error('Unexpected error in getCarsFromSupabase:', err);
-        return [];
-    }
+    const cars = await fetchSupabaseRows('cars', {
+        select: 'id, brand, model, year, price, mileage, fuel, transmission, city, main_image, status, created_at',
+        status: 'eq.available',
+        order: 'created_at.desc'
+    });
+    return cars.map(normalizeCarRecord);
 }
 
 async function getCarDetailsFromSupabase(id) {
@@ -84,27 +79,16 @@ async function getCarDetailsFromSupabase(id) {
         return null;
     }
 
-    if (!window.supabase || typeof window.supabase.from !== 'function') {
-        console.error('Supabase client is not initialized.');
-        return null;
-    }
-
     try {
-        const { data, error } = await window.supabase
-            .from('cars')
-            .select('id, brand, model, year, price, mileage, fuel, transmission, city, main_image, gallery, status, description, inspection_status, guarantee_months, created_at')
-            .eq('id', carId)
-            .eq('status', 'available')
-            .maybeSingle();
-
-        if (error) {
-            console.error('Error fetching car details:', error.message);
-            return null;
-        }
-
-        return data || null;
+        const [car] = await fetchSupabaseRows('cars', {
+            select: 'id, brand, model, year, price, mileage, fuel, transmission, city, main_image, gallery, status, description, inspection_status, guarantee_months, created_at',
+            id: `eq.${carId}`,
+            status: 'eq.available',
+            limit: 1
+        });
+        return car || null;
     } catch (err) {
-        console.error('Unexpected error in getCarDetailsFromSupabase:', err);
+        console.error('Error fetching car details:', err);
         return null;
     }
 }
@@ -139,16 +123,15 @@ function resolvePublicImageUrl(value, fallback = 'images/placeholder.svg') {
     }
 
     if (imageValue.startsWith('cars/')) {
-        try {
-            if (window.supabase && window.supabase.storage && typeof window.supabase.storage.from === 'function') {
-                const { data } = window.supabase.storage.from('car-images').getPublicUrl(imageValue);
-                if (data && data.publicUrl) {
-                    return data.publicUrl;
-                }
-            }
-        } catch (err) {
-            console.warn('Unable to resolve Supabase image URL:', err);
+        const pathSegments = imageValue.split('/');
+        if (pathSegments.some((segment) => !segment || segment === '.' || segment === '..')) {
+            return fallback;
         }
+        const objectPath = pathSegments.map(encodeURIComponent).join('/');
+        return new URL(
+            `/storage/v1/object/public/car-images/${objectPath}`,
+            CONFIG.supabaseUrl
+        ).href;
     }
 
     try {
