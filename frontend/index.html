@@ -22,6 +22,7 @@
   <meta name="twitter:title" content="AutoMarket Maroc | Voitures d'occasion">
   <meta name="twitter:description" content="Découvrez des voitures d'occasion sélectionnées et inspectées au Maroc avec AutoMarket Maroc.">
   <meta name="twitter:image" content="https://automarket-maroc.vercel.app/images/hero/hero.jpg">
+  <link rel="preload" as="image" href="/images/hero/hero-800.webp" fetchpriority="high">
   <script id="autoDealerJsonLd" type="application/ld+json"></script>
 
   <link rel="stylesheet" href="css/style.css">
@@ -39,6 +40,9 @@
           id="logoImg"
           src="images/logo/logo.png"
           alt="AutoMarket Maroc"
+          loading="lazy"
+          width="1408"
+          height="768"
         >
 
         <div>
@@ -915,6 +919,9 @@
           <img
             src="images/logo/logo.png"
             alt="AutoMarket Maroc"
+            loading="lazy"
+            width="1408"
+            height="768"
           >
 
           <strong>AutoMarket Maroc</strong>
@@ -989,13 +996,13 @@
   </a>
 
 
-<script src="js/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
-<script src="js/supabase.js"></script>
-<script src="js/utils.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/cars.js"></script>
-<script src="js/script.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js"></script>
+<script defer src="js/supabase.js"></script>
+<script defer src="js/utils.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/cars.js"></script>
+<script defer src="js/script.js"></script>
 
 </body>
 </html>
